@@ -1,0 +1,6 @@
+# ไม่ต้องการ push ไฟล์เหล่านี้ขึ้น GitHub
+Code.gs
+google-apps-script.js
+
+# System files
+.DS_Store
