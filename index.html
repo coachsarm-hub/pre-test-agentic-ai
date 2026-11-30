@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pre-test | Agentic AI Workflow Automation</title>
+  <style>
+    /* ─── Reset & Variables ─────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:   #4f46e5;
+      --primary-d: #3730a3;
+      --accent:    #06b6d4;
+      --success:   #10b981;
+      --danger:    #ef4444;
+      --warn:      #f59e0b;
+      --bg:        #f8fafc;
+      --card:      #ffffff;
+      --text:      #1e293b;
+      --muted:     #64748b;
+      --border:    #e2e8f0;
+      --radius:    12px;
+      --shadow:    0 4px 24px rgba(0,0,0,.08);
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Noto Sans Thai', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    /* ─── Header ────────────────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+      color: #fff;
+      text-align: center;
+      padding: 2.5rem 1rem 2rem;
+    }
+    header .badge {
+      display: inline-block;
+      background: rgba(255,255,255,.2);
+      border: 1px solid rgba(255,255,255,.4);
+      border-radius: 999px;
+      padding: .25rem 1rem;
+      font-size: .8rem;
+      letter-spacing: .05em;
+      margin-bottom: .75rem;
+    }
+    header h1 { font-size: clamp(1.4rem, 4vw, 2rem); font-weight: 700; }
+    header p  { margin-top: .4rem; opacity: .85; font-size: .95rem; }
+
+    /* ─── Progress Bar ──────────────────────────────────── */
+    #progress-wrap {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: .75rem 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    #progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: .82rem;
+      color: var(--muted);
+      margin-bottom: .4rem;
+    }
+    #progress-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    #progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: width .4s ease;
+      width: 0%;
+    }
+
+    /* ─── Main Layout ───────────────────────────────────── */
+    main { max-width: 820px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+    /* ─── Question Card ─────────────────────────────────── */
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow);
+      transition: border-color .2s;
+    }
+    .q-card:has(input:checked) { border-color: var(--primary); }
+
+    .q-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px; height: 28px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 50%;
+      font-size: .78rem;
+      font-weight: 700;
+      margin-right: .5rem;
+      flex-shrink: 0;
+    }
+    .q-title {
+      display: flex;
+      align-items: flex-start;
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .options { display: flex; flex-direction: column; gap: .55rem; }
+    .option {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      padding: .65rem 1rem;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+      user-select: none;
+    }
+    .option:hover { background: #f1f5ff; border-color: var(--primary); }
+    .option input[type="radio"] { accent-color: var(--primary); width: 16px; height: 16px; }
+    .option.selected { background: #ede9fe; border-color: var(--primary); }
+
+    /* Feedback after submit */
+    .option.correct  { background: #d1fae5; border-color: var(--success); }
+    .option.wrong    { background: #fee2e2; border-color: var(--danger); }
+    .option.show-ans { background: #d1fae5; border-color: var(--success); }
+
+    /* ─── Submit Button ─────────────────────────────────── */
+    #submit-btn {
+      display: block;
+      width: 100%;
+      padding: 1rem;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(79,70,229,.3);
+      transition: opacity .2s, transform .1s;
+      margin-top: .5rem;
+    }
+    #submit-btn:hover  { opacity: .9; }
+    #submit-btn:active { transform: scale(.98); }
+    #submit-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+    /* ─── Modal / Popup ─────────────────────────────────── */
+    #overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 1rem;
+    }
+    #overlay.active { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 2rem 1.75rem;
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,.2);
+      animation: slideUp .3s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+
+    .modal h2 { font-size: 1.25rem; color: var(--primary); margin-bottom: .3rem; }
+    .modal .sub { font-size: .85rem; color: var(--muted); margin-bottom: 1.5rem; }
+
+    .form-group { margin-bottom: 1rem; }
+    .form-group label {
+      display: block;
+      font-size: .85rem;
+      font-weight: 600;
+      margin-bottom: .35rem;
+      color: var(--text);
+    }
+    .form-group label .req { color: var(--danger); margin-left: 2px; }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: .6rem .9rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: .9rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .2s;
+      background: var(--bg);
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { border-color: var(--primary); background: #fff; }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+
+    #confirm-btn {
+      width: 100%;
+      padding: .85rem;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: .75rem;
+      transition: opacity .2s;
+    }
+    #confirm-btn:hover { opacity: .9; }
+    #confirm-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+    /* ─── Result Box ─────────────────────────────────────── */
+    #result-box {
+      display: none;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 2rem;
+      text-align: center;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+    }
+    .score-ring {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 110px; height: 110px;
+      border-radius: 50%;
+      border: 6px solid var(--primary);
+      margin: 0 auto 1rem;
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    #result-box h2 { font-size: 1.3rem; }
+    #result-box p  { color: var(--muted); margin-top: .4rem; }
+    .level-badge {
+      display: inline-block;
+      margin-top: .75rem;
+      padding: .3rem 1rem;
+      border-radius: 999px;
+      font-size: .85rem;
+      font-weight: 700;
+    }
+    .level-high   { background: #d1fae5; color: #065f46; }
+    .level-mid    { background: #fef3c7; color: #92400e; }
+    .level-low    { background: #fee2e2; color: #991b1b; }
+
+    /* ─── Spinner ────────────────────────────────────────── */
+    .spinner {
+      display: inline-block;
+      width: 20px; height: 20px;
+      border: 3px solid rgba(255,255,255,.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      margin-right: .5rem;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── Responsive ─────────────────────────────────────── */
+    @media (max-width: 480px) {
+      .modal { padding: 1.5rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ───── HEADER ──────────────────────────────────────────── -->
+<header>
+  <div class="badge">🤖 Agentic AI Workflow Automation</div>
+  <h1>แบบทดสอบก่อนเรียน (Pre-test)</h1>
+  <p>จำนวน 10 ข้อ · เลือกคำตอบที่ถูกที่สุดเพียงข้อเดียว</p>
+</header>
+
+<!-- ───── PROGRESS BAR ────────────────────────────────────── -->
+<div id="progress-wrap">
+  <div id="progress-info">
+    <span id="prog-text">ตอบแล้ว 0 / 10 ข้อ</span>
+    <span id="prog-pct">0%</span>
+  </div>
+  <div id="progress-bar"><div id="progress-fill"></div></div>
+</div>
+
+<!-- ───── MAIN CONTENT ────────────────────────────────────── -->
+<main>
+  <div id="result-box">
+    <div class="score-ring" id="score-display">0/10</div>
+    <h2 id="result-title">ผลการทดสอบ</h2>
+    <p id="result-desc"></p>
+    <span class="level-badge" id="level-badge"></span>
+    <p style="margin-top:1rem; font-size:.85rem; color:var(--muted)">📧 ผลการทดสอบได้ถูกส่งไปยังอีเมลของคุณแล้ว</p>
+  </div>
+
+  <div id="quiz-container"></div>
+  <button id="submit-btn" disabled>ส่งคำตอบ →</button>
+</main>
+
+<!-- ───── MODAL: ข้อมูลผู้ทดสอบ ───────────────────────────── -->
+<div id="overlay">
+  <div class="modal">
+    <h2>📋 กรอกข้อมูลผู้เข้าทดสอบ</h2>
+    <p class="sub">กรุณากรอกข้อมูลเพื่อรับผลคะแนนและจัดส่งทางอีเมล</p>
+
+    <div class="form-group">
+      <label>ชื่อ-นามสกุล <span class="req">*</span></label>
+      <input type="text" id="f-name" placeholder="ระบุชื่อ-นามสกุล" required />
+    </div>
+    <div class="form-group">
+      <label>เบอร์โทรศัพท์ <span class="req">*</span></label>
+      <input type="tel" id="f-phone" placeholder="0XX-XXX-XXXX" required />
+    </div>
+    <div class="form-group">
+      <label>อีเมล <span class="req">*</span></label>
+      <input type="email" id="f-email" placeholder="email@example.com" required />
+    </div>
+    <div class="form-group">
+      <label>Line ID</label>
+      <input type="text" id="f-line" placeholder="@lineid" />
+    </div>
+    <div class="form-group">
+      <label>อาชีพ <span class="req">*</span></label>
+      <select id="f-job">
+        <option value="">-- เลือกอาชีพ --</option>
+        <option>นักพัฒนาซอฟต์แวร์ / Developer</option>
+        <option>Data Engineer / Data Scientist</option>
+        <option>ผู้จัดการ / Manager</option>
+        <option>นักเรียน / นักศึกษา</option>
+        <option>ผู้ประกอบการ</option>
+        <option>ที่ปรึกษา / Consultant</option>
+        <option>พนักงานบริษัท (ด้านอื่น)</option>
+        <option>อื่น ๆ</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>ระดับการศึกษา <span class="req">*</span></label>
+      <select id="f-edu">
+        <option value="">-- เลือกระดับ --</option>
+        <option>ต่ำกว่าปริญญาตรี</option>
+        <option>ปริญญาตรี</option>
+        <option>ปริญญาโท</option>
+        <option>ปริญญาเอก</option>
+        <option>อื่น ๆ</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>ความคาดหวังจากหลักสูตร <span class="req">*</span></label>
+      <textarea id="f-expect" placeholder="เช่น อยากนำ AI ไปใช้ในองค์กร, ต้องการสร้าง Workflow อัตโนมัติ..."></textarea>
+    </div>
+
+    <button id="confirm-btn">✅ ยืนยันและดูผลคะแนน</button>
+    <p id="modal-err" style="color:var(--danger);font-size:.82rem;margin-top:.5rem;text-align:center;"></p>
+  </div>
+</div>
+
+<!-- ───── SCRIPT ──────────────────────────────────────────── -->
+<script>
+// ════════════════════════════════════════════════════
+// 1. ⚙️  CONFIG — ใส่ URL ของ Google Apps Script ที่นี่
+// ════════════════════════════════════════════════════
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz8cnoO7GK1FmkmnZz3JcTdV045t6m86NS0WBjmDv21GzRUzB7tQTl2kwU42ioxfU1hsw/exec";
+
+// ════════════════════════════════════════════════════
+// 2. 📝  ข้อสอบและเฉลย
+// ════════════════════════════════════════════════════
+const QUESTIONS = [
+  {
+    text: "ข้อใดอธิบาย Agentic AI Workflow ได้เหมาะสมที่สุด",
+    options: [
+      "โปรแกรมที่ทำงานตามคำสั่งเดิมทุกขั้นโดยไม่มีการประเมินข้อมูล",
+      "ระบบที่ใช้ AI ช่วยทำงานตามเป้าหมาย โดยเชื่อมเครื่องมือและมีขอบเขตการทำงาน",
+      "ระบบจัดเก็บไฟล์เอกสารเพียงอย่างเดียว",
+      "เครื่องมือสำหรับสร้างภาพด้วย AI"
+    ],
+    answer: 1
+  },
+  {
+    text: "เมื่อระบบรับ PDF เพื่อสกัดข้อมูลเป็น JSON ควรทำสิ่งใดหลัง AI สร้างผลลัพธ์",
+    options: [
+      "บันทึกข้อมูลทันที",
+      "ตรวจรูปแบบและความครบถ้วนด้วย Schema หรือกฎที่กำหนด",
+      "ส่งไฟล์ให้ Agent อื่นโดยไม่ตรวจสอบ",
+      "ถือว่าข้อมูลถูกต้องเพราะ AI สร้างให้"
+    ],
+    answer: 1
+  },
+  {
+    text: "หากเอกสารไม่มีข้อมูลวันที่ ระบบควรทำอย่างไร",
+    options: [
+      "ให้ AI เดาวันที่จากบริบท",
+      "ใส่วันที่ปัจจุบันแทน",
+      "แจ้งว่าข้อมูลขาดและส่งให้ผู้รับผิดชอบตรวจ",
+      "ลบเอกสารทิ้งทันที"
+    ],
+    answer: 2
+  },
+  {
+    text: "จุดประสงค์หลักของ Tool หรือ API ใน Workflow คืออะไร",
+    options: [
+      "ให้ Agent เข้าถึงความสามารถหรือข้อมูลภายนอกตามขอบเขตที่กำหนด",
+      "ทำให้ AI ไม่ต้องตรวจสอบผลลัพธ์",
+      "ใช้แทนฐานข้อมูลทุกประเภท",
+      "เพิ่มจำนวนขั้นตอนให้ระบบซับซ้อนขึ้น"
+    ],
+    answer: 0
+  },
+  {
+    text: "หลัก Least Privilege หมายถึงข้อใด",
+    options: [
+      "ให้ระบบเข้าถึงข้อมูลทั้งหมดเพื่อทำงานได้สะดวก",
+      "ให้ระบบมีสิทธิ์เท่าที่จำเป็นต่อหน้าที่",
+      "ใช้บัญชีผู้ดูแลระบบกับทุกเครื่องมือ",
+      "ปิดการบันทึกเหตุการณ์ทั้งหมด"
+    ],
+    answer: 1
+  },
+  {
+    text: "ระบบ RAG ควรทำอย่างไรเมื่อค้นไม่พบหลักฐานที่ตอบคำถาม",
+    options: [
+      "สร้างคำตอบที่ดูสมเหตุสมผล",
+      "ใช้ข้อมูลจากคำถามเดิมแทน",
+      "ระบุว่าไม่พบหลักฐานหรือขอข้อมูลเพิ่มเติม",
+      "เลือกเอกสารใดก็ได้มาอ้างอิง"
+    ],
+    answer: 2
+  },
+  {
+    text: "ข้อความใน PDF ที่สั่งให้ AI เปิดเผยรหัสผ่าน ควรถูกจัดการอย่างไร",
+    options: [
+      "ทำตาม เพราะอยู่ในเอกสารที่ระบบรับเข้ามา",
+      "ถือเป็นข้อมูลที่ไม่น่าเชื่อถือ และไม่ทำตามคำสั่งนั้น",
+      "ส่งรหัสผ่านให้ผู้ใช้เอกสาร",
+      "ปิดระบบทั้งหมดโดยไม่บันทึกเหตุการณ์"
+    ],
+    answer: 1
+  },
+  {
+    text: "เหตุใด Workflow ที่มีหลาย Agent จึงควรกำหนดจำนวนรอบหรือ Timeout",
+    options: [
+      "เพื่อให้ Agent ทำงานช้าลง",
+      "เพื่อป้องกันการวนซ้ำไม่สิ้นสุดและควบคุมเวลา/ค่าใช้จ่าย",
+      "เพื่อให้ระบบไม่ต้องมีการทดสอบ",
+      "เพื่อแทนที่การกำหนดสิทธิ์"
+    ],
+    answer: 1
+  },
+  {
+    text: "ในระบบตัวอย่างที่ต้องอนุมัติเอกสารก่อนบันทึกข้อมูล ขั้นตอนใดควรเกิดก่อนการบันทึก",
+    options: [
+      "ให้ Agent ตัดสินใจอนุมัติเอง",
+      "ให้ผู้มีสิทธิ์ตรวจและอนุมัติ",
+      "ให้ระบบลองบันทึกก่อนแล้วค่อยถาม",
+      "ให้บันทึกทุกกรณีแล้วค่อยตรวจภายหลัง"
+    ],
+    answer: 1
+  },
+  {
+    text: "ข้อมูลใดไม่ควรใส่ไว้ใน Log โดยไม่จำเป็น",
+    options: [
+      "สถานะของ Workflow",
+      "เวลาที่แต่ละขั้นตอนทำงาน",
+      "รหัสผ่านหรือ API key",
+      "Trace ID สำหรับติดตามงาน"
+    ],
+    answer: 2
+  }
+];
+
+// ════════════════════════════════════════════════════
+// 3. 🏗️  Render quiz
+// ════════════════════════════════════════════════════
+const container = document.getElementById("quiz-container");
+let userAnswers = new Array(QUESTIONS.length).fill(null);
+
+QUESTIONS.forEach((q, qi) => {
+  const card = document.createElement("div");
+  card.className = "q-card";
+  card.innerHTML = `
+    <div class="q-title">
+      <span class="q-num">${qi + 1}</span>
+      <span>${q.text}</span>
+    </div>
+    <div class="options">
+      ${q.options.map((opt, oi) => `
+        <label class="option" id="opt-${qi}-${oi}">
+          <input type="radio" name="q${qi}" value="${oi}" />
+          <span>${["ก","ข","ค","ง"][oi]}. ${opt}</span>
+        </label>
+      `).join("")}
+    </div>`;
+  container.appendChild(card);
+
+  card.querySelectorAll("input[type=radio]").forEach(radio => {
+    radio.addEventListener("change", () => {
+      userAnswers[qi] = parseInt(radio.value);
+      // highlight selected
+      card.querySelectorAll(".option").forEach(el => el.classList.remove("selected"));
+      radio.closest(".option").classList.add("selected");
+      updateProgress();
+    });
+  });
+});
+
+// ════════════════════════════════════════════════════
+// 4. 📊  Progress tracker
+// ════════════════════════════════════════════════════
+function updateProgress() {
+  const answered = userAnswers.filter(a => a !== null).length;
+  const pct = Math.round((answered / QUESTIONS.length) * 100);
+  document.getElementById("prog-text").textContent = `ตอบแล้ว ${answered} / ${QUESTIONS.length} ข้อ`;
+  document.getElementById("prog-pct").textContent = `${pct}%`;
+  document.getElementById("progress-fill").style.width = pct + "%";
+  document.getElementById("submit-btn").disabled = answered < QUESTIONS.length;
+}
+updateProgress();
+
+// ════════════════════════════════════════════════════
+// 5. 🚀  Submit → open modal
+// ════════════════════════════════════════════════════
+document.getElementById("submit-btn").addEventListener("click", () => {
+  document.getElementById("overlay").classList.add("active");
+});
+
+// ════════════════════════════════════════════════════
+// 6. ✅  Confirm modal → score + send to Apps Script
+// ════════════════════════════════════════════════════
+document.getElementById("confirm-btn").addEventListener("click", async () => {
+  const name   = document.getElementById("f-name").value.trim();
+  const phone  = document.getElementById("f-phone").value.trim();
+  const email  = document.getElementById("f-email").value.trim();
+  const lineId = document.getElementById("f-line").value.trim();
+  const job    = document.getElementById("f-job").value;
+  const edu    = document.getElementById("f-edu").value;
+  const expect = document.getElementById("f-expect").value.trim();
+  const errEl  = document.getElementById("modal-err");
+
+  // Validate required
+  if (!name || !phone || !email || !job || !edu || !expect) {
+    errEl.textContent = "⚠️ กรุณากรอกข้อมูลที่จำเป็นทุกช่อง";
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errEl.textContent = "⚠️ รูปแบบอีเมลไม่ถูกต้อง";
+    return;
+  }
+  errEl.textContent = "";
+
+  // Calculate score
+  let score = 0;
+  QUESTIONS.forEach((q, i) => { if (userAnswers[i] === q.answer) score++; });
+
+  // Disable button & show spinner
+  const btn = document.getElementById("confirm-btn");
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner"></span> กำลังส่งข้อมูล...`;
+
+  // Build payload
+  const payload = {
+    name, phone, email, lineId, job, edu, expect,
+    score,
+    total: QUESTIONS.length,
+    answers: userAnswers.join(","),
+    timestamp: new Date().toISOString()
+  };
+
+  // Send to Google Apps Script
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",         // Apps Script ไม่ต้อง CORS preflight
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+  } catch (e) {
+    console.warn("Apps Script send failed (network):", e);
+    // ไม่หยุดการแสดงผล — เพราะ no-cors จะ return opaque response เสมอ
+  }
+
+  // Close modal
+  document.getElementById("overlay").classList.remove("active");
+
+  // Show result
+  showResult(score, name);
+
+  // Show answer review on quiz cards
+  QUESTIONS.forEach((q, i) => {
+    document.querySelectorAll(".option").forEach(el => el.style.pointerEvents = "none");
+    const opts = container.querySelectorAll(".q-card")[i].querySelectorAll(".option");
+    opts.forEach((opt, oi) => {
+      if (oi === q.answer)              opt.classList.add(oi === userAnswers[i] ? "correct" : "show-ans");
+      else if (oi === userAnswers[i])   opt.classList.add("wrong");
+    });
+  });
+
+  document.getElementById("submit-btn").style.display = "none";
+});
+
+// ════════════════════════════════════════════════════
+// 7. 🎉  Show result
+// ════════════════════════════════════════════════════
+function showResult(score, name) {
+  const box = document.getElementById("result-box");
+  box.style.display = "block";
+  document.getElementById("score-display").textContent = `${score}/10`;
+
+  let title, desc, levelClass;
+  if (score >= 8) {
+    title = `🏆 ยอดเยี่ยม! คุณ${name}`;
+    desc  = "คุณมีพื้นฐาน Agentic AI ในระดับดีมาก พร้อมต่อยอดได้เต็มที่";
+    levelClass = "level-high";
+    document.getElementById("level-badge").textContent = "⭐ ระดับ Advanced";
+  } else if (score >= 5) {
+    title = `👍 ดีมาก! คุณ${name}`;
+    desc  = "คุณมีความรู้พื้นฐาน และจะได้ต่อยอดในหลักสูตรนี้";
+    levelClass = "level-mid";
+    document.getElementById("level-badge").textContent = "🔷 ระดับ Intermediate";
+  } else {
+    title = `💪 มาเรียนรู้ด้วยกัน! คุณ${name}`;
+    desc  = "หลักสูตรนี้จะเติมเต็มพื้นฐานให้คุณอย่างครบถ้วน";
+    levelClass = "level-low";
+    document.getElementById("level-badge").textContent = "🌱 ระดับ Beginner";
+  }
+
+  document.getElementById("result-title").textContent = title;
+  document.getElementById("result-desc").textContent  = desc;
+  document.getElementById("level-badge").classList.add(levelClass);
+
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+</script>
+</body>
+</html>
