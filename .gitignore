@@ -1,6 +1,5 @@
-# ไม่ต้องการ push ไฟล์เหล่านี้ขึ้น GitHub
+# Google Apps Script — ไม่ต้องขึ้น GitHub (ใช้ใน script.google.com โดยตรง)
 Code.gs
-google-apps-script.js
 
 # System files
 .DS_Store
