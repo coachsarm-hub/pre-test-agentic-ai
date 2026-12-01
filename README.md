@@ -4,7 +4,8 @@
 
 ## 🔗 ลิงก์สำคัญ
 
-- **หน้าเว็บ (GitHub Pages):** `https://YOUR_USERNAME.github.io/YOUR_REPO_NAME/`
+- **แบบทดสอบก่อนเรียน (Pre-test 10 ข้อ):** `https://coachsarm-hub.github.io/pre-test-agentic-ai/`
+- **แบบประเมินแนวคิดและโจทย์โปรเจกต์ก่อนอบรม (25 ข้อ):** `https://coachsarm-hub.github.io/pre-test-agentic-ai/project-assessment/`
 - **Google Apps Script:** ใส่ URL หลัง Deploy
 - **Google Sheet:** ใส่ URL ที่นี่
 
@@ -96,7 +97,9 @@ git push -u origin main
 
 ```
 pre-test/
-├── index.html              ← หน้าเว็บ (GitHub Pages)
-├── google-apps-script.js  ← วางใน script.google.com
-└── README.md              ← คู่มือนี้
+├── index.html                  ← หน้า Pre-test 10 ข้อ (GitHub Pages)
+├── project-assessment/
+│   └── index.html              ← หน้าแบบประเมินแนวคิด & โจทย์โปรเจกต์ 25 ข้อ
+├── Code.gs                     ← วางใน script.google.com (ไม่ขึ้น GitHub)
+└── README.md                   ← คู่มือนี้
 ```
