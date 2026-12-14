@@ -6,6 +6,7 @@
 
 - **แบบทดสอบก่อนเรียน (Pre-test 10 ข้อ):** `https://coachsarm-hub.github.io/pre-test-agentic-ai/`
 - **แบบประเมินแนวคิดและโจทย์โปรเจกต์ก่อนอบรม (25 ข้อ):** `https://coachsarm-hub.github.io/pre-test-agentic-ai/project-assessment/`
+- **แบบคัดเลือกผู้เข้าอบรม (100 คะแนน / 20 นาที):** `https://coachsarm-hub.github.io/pre-test-agentic-ai/selection-test/`
 - **Google Apps Script:** ใส่ URL หลัง Deploy
 - **Google Sheet:** ใส่ URL ที่นี่
 
@@ -100,6 +101,8 @@ pre-test/
 ├── index.html                  ← หน้า Pre-test 10 ข้อ (GitHub Pages)
 ├── project-assessment/
 │   └── index.html              ← หน้าแบบประเมินแนวคิด & โจทย์โปรเจกต์ 25 ข้อ
+├── selection-test/
+│   └── index.html              ← หน้าแบบคัดเลือกผู้เข้าอบรม (100 คะแนน / 20 นาที)
 ├── Code.gs                     ← วางใน script.google.com (ไม่ขึ้น GitHub)
 └── README.md                   ← คู่มือนี้
 ```

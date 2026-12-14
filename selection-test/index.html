@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>แบบคัดเลือกผู้เข้าอบรม (100 คะแนน) | Agentic AI เพื่อสร้างระบบ Automation อัจฉริยะ</title>
+  <style>
+    /* ─── Reset & Variables ─────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:   #4f46e5;
+      --primary-d: #3730a3;
+      --accent:    #0ea5e9;
+      --success:   #10b981;
+      --danger:    #ef4444;
+      --warn:      #f59e0b;
+      --bg:        #f8fafc;
+      --card:      #ffffff;
+      --text:      #1e293b;
+      --muted:     #64748b;
+      --border:    #cbd5e1;
+      --border-lt: #e2e8f0;
+      --radius:    12px;
+      --shadow:    0 4px 24px rgba(0,0,0,.07);
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Noto Sans Thai', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    /* ─── Header ────────────────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, #312e81 0%, var(--primary) 50%, var(--accent) 100%);
+      color: #fff;
+      text-align: center;
+      padding: 2.25rem 1rem 2rem;
+    }
+    .nav-pills {
+      display: flex;
+      justify-content: center;
+      gap: .5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      padding: .35rem .9rem;
+      border-radius: 999px;
+      font-size: .82rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: rgba(255,255,255,.92);
+      background: rgba(255,255,255,.16);
+      border: 1px solid rgba(255,255,255,.32);
+      transition: background .15s;
+    }
+    .nav-pill:hover { background: rgba(255,255,255,.28); }
+    .nav-pill.active {
+      background: #fff;
+      color: var(--primary-d);
+      border-color: #fff;
+    }
+    .meta-chips {
+      display: flex;
+      justify-content: center;
+      gap: .6rem;
+      flex-wrap: wrap;
+      margin-top: .9rem;
+    }
+    .meta-chip {
+      background: rgba(255,255,255,.18);
+      border: 1px solid rgba(255,255,255,.35);
+      border-radius: 999px;
+      padding: .25rem .85rem;
+      font-size: .82rem;
+      font-weight: 600;
+    }
+    header h1 { font-size: clamp(1.4rem, 4vw, 2rem); font-weight: 700; line-height: 1.3; }
+    header p  { max-width: 700px; margin: .45rem auto 0; opacity: .92; font-size: .96rem; }
+
+    /* ─── Sticky Progress + Timer Bar ───────────────────── */
+    #progress-wrap {
+      background: #fff;
+      border-bottom: 1px solid var(--border-lt);
+      padding: .75rem 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 10px rgba(15,23,42,.04);
+    }
+    .progress-inner { max-width: 860px; margin: 0 auto; }
+    #progress-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: .5rem;
+      font-size: .84rem;
+      color: var(--muted);
+      margin-bottom: .45rem;
+    }
+    .progress-actions {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      flex-wrap: wrap;
+    }
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      padding: .2rem .75rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: .84rem;
+      background: #eef2ff;
+      color: var(--primary-d);
+      border: 1px solid #c7d2fe;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-pill.warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .timer-pill.over { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .btn-ghost-sm {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: .22rem .65rem;
+      border-radius: 6px;
+      font-size: .78rem;
+      cursor: pointer;
+    }
+    .btn-ghost-sm:hover { color: var(--danger); border-color: var(--danger); }
+    #progress-bar {
+      height: 7px;
+      background: var(--border-lt);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    #progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 999px;
+      transition: width .35s ease;
+      width: 0%;
+    }
+
+    /* ─── Main Layout ───────────────────────────────────── */
+    main { max-width: 860px; margin: 0 auto; padding: 1.5rem 1rem 4rem; }
+
+    .notice-banner {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-left: 4px solid var(--warn);
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+      margin-bottom: 1.25rem;
+      font-size: .9rem;
+      color: #78350f;
+    }
+    .notice-banner ul { margin: .4rem 0 0 1.25rem; }
+
+    #time-expired-banner {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      border-left: 4px solid var(--danger);
+      border-radius: var(--radius);
+      padding: .9rem 1.15rem;
+      margin-bottom: 1.25rem;
+      font-size: .9rem;
+      color: #991b1b;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .5rem;
+      margin: 2rem 0 1rem;
+      padding-bottom: .6rem;
+      border-bottom: 2px solid var(--border-lt);
+    }
+    .section-header h2 {
+      font-size: 1.2rem;
+      color: var(--primary-d);
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      flex-wrap: wrap;
+    }
+    .section-header p {
+      width: 100%;
+      font-size: .88rem;
+      color: var(--muted);
+    }
+    .sec-badge {
+      background: #ede9fe;
+      color: var(--primary);
+      font-size: .78rem;
+      font-weight: 700;
+      padding: .2rem .7rem;
+      border-radius: 999px;
+    }
+
+    /* ─── Question Card ─────────────────────────────────── */
+    .q-card {
+      background: var(--card);
+      border: 1.5px solid var(--border-lt);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.5rem;
+      margin-bottom: 1.15rem;
+      box-shadow: var(--shadow);
+      transition: border-color .2s, box-shadow .2s;
+    }
+    .q-card.answered { border-color: #a5b4fc; }
+    .q-card.missing  {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(239,68,68,.12);
+    }
+
+    .q-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: .75rem;
+      margin-bottom: .5rem;
+    }
+    .q-title {
+      display: flex;
+      align-items: flex-start;
+      font-weight: 700;
+      font-size: 1.02rem;
+      color: var(--text);
+    }
+    .q-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px; height: 28px;
+      padding: 0 6px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 50%;
+      font-size: .78rem;
+      font-weight: 700;
+      margin-right: .55rem;
+      flex-shrink: 0;
+    }
+    .q-num.part2 { background: #0284c7; }
+    .pts-tag {
+      flex-shrink: 0;
+      font-size: .76rem;
+      font-weight: 700;
+      padding: .18rem .6rem;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+    .q-prompt {
+      margin: .35rem 0 .9rem 2.3rem;
+      font-size: .95rem;
+      color: #334155;
+    }
+
+    /* MCQ Options */
+    .options { display: flex; flex-direction: column; gap: .5rem; }
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: .75rem;
+      padding: .75rem 1rem;
+      min-height: 48px;
+      border: 2px solid var(--border-lt);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+      user-select: none;
+    }
+    .option:hover { background: #f1f5ff; border-color: var(--primary); }
+    .option input[type="radio"] {
+      accent-color: var(--primary);
+      width: 18px; height: 18px;
+      margin-top: .2rem;
+      flex-shrink: 0;
+    }
+    .option.selected { background: #ede9fe; border-color: var(--primary); }
+    .option.correct  { background: #d1fae5; border-color: var(--success); }
+    .option.wrong    { background: #fee2e2; border-color: var(--danger); }
+    .option.show-ans { background: #d1fae5; border-color: var(--success); }
+
+    .rationale-box {
+      display: none;
+      margin-top: .85rem;
+      padding: .75rem 1rem;
+      border-radius: 8px;
+      background: #f0fdf4;
+      border-left: 4px solid var(--success);
+      font-size: .88rem;
+      color: #14532d;
+    }
+
+    /* Essay & Rubric Hint */
+    .rubric-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .4rem;
+      margin: 0 0 .75rem 2.3rem;
+    }
+    .rubric-pill {
+      font-size: .75rem;
+      background: #f0f9ff;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      padding: .15rem .55rem;
+      border-radius: 6px;
+    }
+    .open-textarea {
+      width: 100%;
+      min-height: 112px;
+      padding: .8rem .95rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      font-size: max(1rem, 1em);
+      line-height: 1.6;
+      background: var(--bg);
+      color: var(--text);
+      resize: vertical;
+      transition: border-color .2s, background .2s;
+    }
+    .open-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(79,70,229,.12);
+    }
+
+    /* ─── Pitch Card ────────────────────────────────────── */
+    .pitch-card {
+      background: var(--card);
+      border: 2px solid #c7d2fe;
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+    }
+    .pitch-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: .95rem;
+    }
+    .pitch-field label {
+      display: block;
+      font-size: .9rem;
+      font-weight: 600;
+      margin-bottom: .3rem;
+    }
+    .pitch-field input {
+      width: 100%;
+      min-height: 48px;
+      padding: .65rem .9rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      font-size: max(1rem, 1em);
+      background: var(--bg);
+    }
+    .pitch-field input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(79,70,229,.12);
+    }
+    .pitch-preview {
+      margin-top: 1.25rem;
+      background: #f1f5ff;
+      border-left: 4px solid var(--primary);
+      border-radius: 0 8px 8px 0;
+      padding: 1rem 1.15rem;
+      font-size: .95rem;
+    }
+    .pitch-preview .preview-label {
+      font-size: .78rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: .04em;
+      margin-bottom: .35rem;
+    }
+    .pitch-blank {
+      display: inline-block;
+      min-width: 72px;
+      border-bottom: 2px dashed var(--primary);
+      color: var(--primary-d);
+      font-weight: 600;
+      padding: 0 4px;
+    }
+
+    /* ─── Main Error & Submit ───────────────────────────── */
+    #main-error {
+      display: none;
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+      border-radius: var(--radius);
+      padding: .9rem 1.1rem;
+      margin-bottom: 1rem;
+      font-size: .9rem;
+      font-weight: 600;
+    }
+    #submit-btn {
+      display: block;
+      width: 100%;
+      min-height: 54px;
+      padding: 1rem;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(79,70,229,.3);
+      transition: opacity .2s, transform .1s;
+    }
+    #submit-btn:hover  { opacity: .92; }
+    #submit-btn:active { transform: scale(.99); }
+    #submit-btn:disabled { opacity: .55; cursor: not-allowed; }
+
+    /* ─── Native Modal Dialog ───────────────────────────── */
+    dialog:modal {
+      margin: auto;
+      border: none;
+      border-radius: 16px;
+      padding: 0;
+      width: min(520px, calc(100vw - 2rem));
+      max-height: 90dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 24px 64px rgba(0,0,0,.25);
+      animation: slideUp .25s ease;
+    }
+    dialog::backdrop {
+      background: rgba(15,23,42,.58);
+      backdrop-filter: blur(4px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+    .modal-body { padding: 1.75rem; }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: .35rem;
+    }
+    .modal-head h1 { font-size: 1.25rem; color: var(--primary); }
+    .close-btn {
+      background: none;
+      border: 1px solid var(--border-lt);
+      border-radius: 8px;
+      width: 36px; height: 36px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .close-btn:hover { background: var(--bg); color: var(--text); }
+    .modal-sub { font-size: .86rem; color: var(--muted); margin-bottom: 1.25rem; }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: .3rem;
+      margin-bottom: 1rem;
+    }
+    .form-group label { font-size: .88rem; font-weight: 600; }
+    .form-group label .req { color: var(--danger); margin-left: 2px; }
+    .hint-text { font-size: .78rem; color: var(--muted); }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: .65rem .9rem;
+      min-height: 48px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+      font-size: max(1rem, 1em);
+      background: var(--bg);
+      transition: border-color .2s, background .2s;
+    }
+    .form-group textarea { min-height: 82px; resize: vertical; }
+    .form-group input:focus-visible,
+    .form-group select:focus-visible,
+    .form-group textarea:focus-visible {
+      outline: 3px solid rgba(79,70,229,.25);
+      outline-offset: 1px;
+      border-color: var(--primary);
+      background: #fff;
+    }
+    :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) {
+      border-color: var(--danger);
+      background-color: #fef2f2;
+    }
+    .error-msg {
+      display: none;
+      color: #b91c1c;
+      font-size: .82rem;
+      font-weight: 500;
+    }
+    :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) + .error-msg {
+      display: block;
+    }
+
+    #confirm-btn {
+      width: 100%;
+      min-height: 50px;
+      padding: .85rem;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: .5rem;
+      transition: opacity .2s;
+    }
+    #confirm-btn:hover { opacity: .92; }
+    #confirm-btn:disabled { opacity: .55; cursor: not-allowed; }
+
+    /* ─── Result Box ─────────────────────────────────────── */
+    #result-box {
+      display: none;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.75rem;
+      border: 2px solid #c7d2fe;
+    }
+    .score-ring {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 122px; height: 122px;
+      border-radius: 50%;
+      border: 6px solid var(--primary);
+      margin: 0 auto 1rem;
+      color: var(--primary);
+    }
+    .score-ring .big { font-size: 1.85rem; font-weight: 800; line-height: 1.1; }
+    .score-ring .sub { font-size: .72rem; font-weight: 700; color: var(--muted); }
+    #result-box h2 { font-size: 1.3rem; }
+    #result-box p  { color: var(--muted); margin-top: .4rem; }
+    .status-chips {
+      display: flex;
+      justify-content: center;
+      gap: .5rem;
+      flex-wrap: wrap;
+      margin-top: .85rem;
+    }
+    .level-badge {
+      display: inline-block;
+      padding: .3rem .9rem;
+      border-radius: 999px;
+      font-size: .83rem;
+      font-weight: 700;
+    }
+    .level-high { background: #d1fae5; color: #065f46; }
+    .level-mid  { background: #fef3c7; color: #92400e; }
+    .level-wait { background: #e0f2fe; color: #075985; }
+    .result-pitch-box {
+      margin-top: 1.25rem;
+      text-align: left;
+      background: #f1f5ff;
+      border-left: 4px solid var(--primary);
+      border-radius: 0 10px 10px 0;
+      padding: 1rem 1.2rem;
+      font-size: .95rem;
+    }
+
+    /* ─── Spinner ────────────────────────────────────────── */
+    .spinner {
+      display: inline-block;
+      width: 18px; height: 18px;
+      border: 3px solid rgba(255,255,255,.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      margin-right: .5rem;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 520px) {
+      .q-card { padding: 1.15rem 1rem; }
+      .q-prompt, .rubric-pills { margin-left: 0; }
+      .modal-body { padding: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <nav class="nav-pills" aria-label="แบบทดสอบในหลักสูตร">
+    <a class="nav-pill" href="../">📝 Pre-test (10 ข้อ)</a>
+    <a class="nav-pill" href="../project-assessment/">🧭 ประเมินแนวคิด &amp; โจทย์ (25 ข้อ)</a>
+    <span class="nav-pill active" aria-current="page">🎯 แบบคัดเลือกผู้เข้าอบรม (100 คะแนน)</span>
+  </nav>
+  <h1>แบบคัดเลือกผู้เข้าอบรม</h1>
+  <p>หลักสูตรการใช้งาน Agentic AI เพื่อสร้างระบบ Automation อัจฉริยะ</p>
+  <div class="meta-chips">
+    <span class="meta-chip">⏱️ เวลา 20 นาที</span>
+    <span class="meta-chip">🏆 คะแนนเต็ม 100 คะแนน</span>
+    <span class="meta-chip">📝 เลือกตอบ 25 + บรรยาย 75</span>
+  </div>
+</header>
+
+<div id="progress-wrap">
+  <div class="progress-inner">
+    <div id="progress-info">
+      <span id="prog-text">เลือกตอบ: 0/5 · บรรยาย: 0/5 · สรุปไอเดีย: 0/6</span>
+      <div class="progress-actions">
+        <span class="timer-pill" id="timer-display" aria-live="off">⏱️ 20:00</span>
+        <span id="prog-pct">0%</span>
+        <button type="button" class="btn-ghost-sm" id="clear-draft-btn">ล้างข้อมูลร่าง</button>
+      </div>
+    </div>
+    <div id="progress-bar"><div id="progress-fill"></div></div>
+  </div>
+</div>
+
+<main>
+  <div id="result-box" role="status" aria-live="polite">
+    <div class="score-ring">
+      <span class="big" id="score-display">0/25</span>
+      <span class="sub">ส่วนที่ 1</span>
+    </div>
+    <h2 id="result-title">ส่งแบบคัดเลือกเรียบร้อยแล้ว</h2>
+    <p id="result-desc"></p>
+    <div class="status-chips">
+      <span class="level-badge" id="level-badge"></span>
+      <span class="level-badge level-wait" id="time-badge"></span>
+      <span class="level-badge level-wait">⏳ ส่วนที่ 2 (75 คะแนน) รอผู้สอนประเมินตามเกณฑ์</span>
+    </div>
+    <div class="result-pitch-box" id="result-pitch"></div>
+    <p style="margin-top:1rem; font-size:.86rem; color:var(--muted);">
+      📧 ผลคะแนนส่วนที่ 1 และสำเนาคำตอบบรรยายถูกส่งไปยังอีเมลของคุณแล้ว (เลื่อนลงเพื่อดูเฉลยและเหตุผลได้เลย)
+    </p>
+  </div>
+
+  <div class="notice-banner">
+    <strong>📌 คำชี้แจงก่อนทำแบบทดสอบ:</strong>
+    <ul>
+      <li><strong>เวลา 20 นาที | คะแนนเต็ม 100 คะแนน:</strong> แบบเลือกตอบ 5 ข้อ (ข้อละ 5 คะแนน รวม 25 คะแนน) และแบบบรรยาย 5 ข้อ (ข้อละ 15 คะแนน รวม 75 คะแนน)</li>
+      <li>ตอบบรรยายโดย<strong>ใช้ข้อมูลสมมติ ห้ามระบุข้อมูลส่วนบุคคลหรือข้อมูลลับ</strong> (เช่น รหัสผ่าน, API key, ข้อมูลลูกค้าจริง)</li>
+      <li>ไม่จำเป็นต้องใช้ศัพท์เทคนิคหรือเขียนโค้ดเป็น — ประเมินจากเหตุผลและแนวคิดการออกแบบ</li>
+    </ul>
+  </div>
+
+  <div id="time-expired-banner" role="alert">
+    ⏰ <strong>ครบเวลา 20 นาทีแล้ว!</strong> คุณยังสามารถพิมพ์ต่อและกดส่งได้ ระบบจะบันทึกเวลาที่ใช้จริงไว้ให้ผู้สอนพิจารณาเพิ่มเติม
+  </div>
+
+  <!-- ───── PART 1 ────────────────────────────────────────── -->
+  <section aria-labelledby="sec1-heading">
+    <div class="section-header">
+      <h2 id="sec1-heading">ส่วนที่ 1: แบบเลือกตอบ <span class="sec-badge">5 ข้อ · ข้อละ 5 คะแนน (รวม 25 คะแนน)</span></h2>
+      <p>เลือกคำตอบที่เหมาะสมที่สุดเพียงข้อเดียว (ตรวจคะแนนและดูเหตุผลเฉลยได้ทันทีหลังส่ง)</p>
+    </div>
+    <div id="part1-container"></div>
+  </section>
+
+  <!-- ───── PART 2 ────────────────────────────────────────── -->
+  <section aria-labelledby="sec2-heading">
+    <div class="section-header">
+      <h2 id="sec2-heading">ส่วนที่ 2: แบบตอบบรรยาย <span class="sec-badge">5 ข้อ · ข้อละ 15 คะแนน (รวม 75 คะแนน)</span></h2>
+      <p>ตอบให้เห็นแนวคิดและเหตุผล ไม่จำเป็นต้องมีความรู้เขียนโปรแกรมมาก่อน (หากยังไม่มีโจทย์ชัด สามารถเลือกงานสมมติได้)</p>
+    </div>
+    <div id="part2-container"></div>
+  </section>
+
+  <!-- ───── PITCH SUMMARY ─────────────────────────────────── -->
+  <section aria-labelledby="sec3-heading">
+    <div class="section-header">
+      <h2 id="sec3-heading">แบบสรุปไอเดียโปรเจกต์ <span class="sec-badge">เติมข้อความให้ครบ</span></h2>
+      <p>สรุปภาพรวมโปรเจกต์ที่คุณต้องการพัฒนาเป็นต้นแบบภายในหลักสูตร</p>
+    </div>
+
+    <div class="pitch-card" id="pitch-card">
+      <div class="pitch-grid">
+        <div class="pitch-field">
+          <label for="p-system">1. ฉันอยากพัฒนาระบบ ...</label>
+          <input type="text" id="p-system" placeholder="เช่น ระบบคัดแยกคำขอซ่อม / ระบบสรุปใบเสนอราคาอัตโนมัติ" />
+        </div>
+        <div class="pitch-field">
+          <label for="p-goal">2. เพื่อช่วย ...</label>
+          <input type="text" id="p-goal" placeholder="เช่น ลดเวลาคัดแยกอีเมลและลดการมอบหมายงานผิดพลาด" />
+        </div>
+        <div class="pitch-field">
+          <label for="p-input">3. ระบบจะรับข้อมูลจาก ...</label>
+          <input type="text" id="p-input" placeholder="เช่น อีเมลคำขอจำลอง หรือแบบฟอร์มแจ้งงาน" />
+        </div>
+        <div class="pitch-field">
+          <label for="p-output">4. และให้ผลลัพธ์เป็น ...</label>
+          <input type="text" id="p-output" placeholder="เช่น สรุปคำขอ หมวดหมู่งาน และข้อมูลที่ขาดในตาราง" />
+        </div>
+        <div class="pitch-field">
+          <label for="p-metric">5. ฉันจะวัดผลความสำเร็จจาก ...</label>
+          <input type="text" id="p-metric" placeholder="เช่น ความถูกต้องในการจัดหมวดหมู่ และเวลาทำงานที่ลดลง" />
+        </div>
+        <div class="pitch-field">
+          <label for="p-human">6. และจะให้คนตรวจสอบก่อนระบบ ...</label>
+          <input type="text" id="p-human" placeholder="เช่น ยืนยันมอบหมายช่างหรือบันทึกเป็นข้อมูลที่อนุมัติแล้ว" />
+        </div>
+      </div>
+
+      <div class="pitch-preview" aria-live="polite">
+        <div class="preview-label">✨ ตัวอย่างประโยคสรุปของคุณ</div>
+        <p id="pitch-live-text"></p>
+      </div>
+    </div>
+  </section>
+
+  <div id="main-error" role="alert"></div>
+  <button type="button" id="submit-btn">ส่งแบบคัดเลือกผู้เข้าอบรม →</button>
+</main>
+
+<!-- ───── NATIVE MODAL DIALOG ─────────────────────────────── -->
+<dialog id="info-dialog" aria-labelledby="dialog-title" closedby="closerequest">
+  <div class="modal-body">
+    <div class="modal-head">
+      <h1 id="dialog-title">📋 ข้อมูลผู้สมัครเข้าอบรม</h1>
+      <button type="button" class="close-btn" id="close-dialog-btn" aria-label="ปิดหน้าต่าง">✕</button>
+    </div>
+    <p class="modal-sub">กรุณากรอกข้อมูลเพื่อบันทึกผลสอบคัดเลือกและรับสำเนาคำตอบทางอีเมล</p>
+
+    <form id="user-info-form" novalidate>
+      <div class="form-group">
+        <label for="f-name">ชื่อ-นามสกุล <span class="req" aria-hidden="true">*</span></label>
+        <input type="text" id="f-name" name="name" autocomplete="name" required autofocus
+               placeholder="ระบุชื่อ-นามสกุล" data-error="err-name" />
+        <div id="err-name" class="error-msg">❌ กรุณาระบุชื่อ-นามสกุล</div>
+      </div>
+
+      <div class="form-group">
+        <label for="f-phone">เบอร์โทรศัพท์ <span class="req" aria-hidden="true">*</span></label>
+        <input type="tel" id="f-phone" name="phone" autocomplete="tel" inputmode="tel" required
+               placeholder="08X-XXX-XXXX" data-error="err-phone" />
+        <div id="err-phone" class="error-msg">❌ กรุณาระบุเบอร์โทรศัพท์</div>
+      </div>
+
+      <div class="form-group">
+        <label for="f-email">อีเมล <span class="req" aria-hidden="true">*</span></label>
+        <span id="email-hint" class="hint-text">รูปแบบ: name@example.com</span>
+        <input type="email" id="f-email" name="email" autocomplete="email"
+               autocorrect="off" autocapitalize="none" spellcheck="false" required
+               placeholder="email@example.com" aria-describedby="email-hint" data-error="err-email" />
+        <div id="err-email" class="error-msg">❌ กรุณาระบุอีเมลให้ถูกต้อง (เช่น you@example.com)</div>
+      </div>
+
+      <div class="form-group">
+        <label for="f-line">Line ID</label>
+        <input type="text" id="f-line" name="lineId" autocorrect="off" autocapitalize="none"
+               spellcheck="false" placeholder="@lineid (ถ้ามี)" />
+      </div>
+
+      <div class="form-group">
+        <label for="f-job">อาชีพ <span class="req" aria-hidden="true">*</span></label>
+        <select id="f-job" name="job" required data-error="err-job">
+          <option value="">-- เลือกอาชีพ --</option>
+          <option>นักพัฒนาซอฟต์แวร์ / Developer</option>
+          <option>Data Engineer / Data Scientist</option>
+          <option>ผู้จัดการ / Manager</option>
+          <option>นักเรียน / นักศึกษา</option>
+          <option>ผู้ประกอบการ / เจ้าของธุรกิจ</option>
+          <option>ที่ปรึกษา / Consultant</option>
+          <option>พนักงานบริษัท (ด้านอื่น)</option>
+          <option>อื่น ๆ</option>
+        </select>
+        <div id="err-job" class="error-msg">❌ กรุณาเลือกอาชีพ</div>
+      </div>
+
+      <div class="form-group">
+        <label for="f-edu">ระดับการศึกษา <span class="req" aria-hidden="true">*</span></label>
+        <select id="f-edu" name="edu" required data-error="err-edu">
+          <option value="">-- เลือกระดับ --</option>
+          <option>ต่ำกว่าปริญญาตรี</option>
+          <option>ปริญญาตรี</option>
+          <option>ปริญญาโท</option>
+          <option>ปริญญาเอก</option>
+          <option>อื่น ๆ</option>
+        </select>
+        <div id="err-edu" class="error-msg">❌ กรุณาเลือกระดับการศึกษา</div>
+      </div>
+
+      <div class="form-group">
+        <label for="f-expect">ความคาดหวังจากหลักสูตร <span class="req" aria-hidden="true">*</span></label>
+        <textarea id="f-expect" name="expect" required data-error="err-expect"
+                  placeholder="เช่น อยากนำ Agentic AI ไปสร้างระบบ Automation ในงานประจำ..."></textarea>
+        <div id="err-expect" class="error-msg">❌ กรุณาระบุความคาดหวังจากหลักสูตร</div>
+      </div>
+
+      <button type="submit" id="confirm-btn">✅ ยืนยันและส่งแบบคัดเลือก</button>
+    </form>
+  </div>
+</dialog>
+
+<script>
+// ════════════════════════════════════════════════════
+// 1. ⚙️  CONFIG — Google Apps Script Web App URL
+// ════════════════════════════════════════════════════
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzP9wndFBXl14wrhj64c7kXDwfQUmTHYZDHkTdrvgwzjnR4Hp33s3veguPOKXsYw482Jw/exec";
+const STORAGE_KEY     = "agentic_ai_selection_test_draft_v1";
+const TIME_LIMIT_SEC  = 20 * 60; // 20 นาที
+
+// ════════════════════════════════════════════════════
+// 2. 📝  ส่วนที่ 1: แบบเลือกตอบ 5 ข้อ (ข้อละ 5 คะแนน = 25)
+// ════════════════════════════════════════════════════
+const PART1_QUESTIONS = [
+  {
+    title: "เลือกงานที่เหมาะกับ Agent",
+    prompt: "หน่วยงานต้องการลดเวลาคัดแยกอีเมลคำขอซ่อม มีอีเมลเข้าวันละหลายสิบฉบับ แต่บางคำขอข้อมูลไม่ครบ และการมอบหมายงานผิดอาจทำให้การซ่อมล่าช้า แนวทางใดเหมาะสมที่สุดสำหรับเริ่มพัฒนาต้นแบบ",
+    options: [
+      "ให้ AI อ่านอีเมลแล้วมอบหมายช่างและสั่งซื้ออะไหล่เองทันที",
+      "ให้ AI จัดหมวดหมู่และสรุปคำขอ ตรวจฟิลด์ที่จำเป็น แล้วให้เจ้าหน้าที่ตรวจและยืนยันก่อนมอบหมาย",
+      "ให้ AI ตอบกลับทุกฉบับว่าได้รับเรื่องแล้ว โดยไม่ต้องบันทึกหรือแยกประเภท",
+      "สร้าง Agent หลายตัวให้ตัดสินใจแทนเจ้าหน้าที่ทั้งหมดตั้งแต่วันแรก"
+    ],
+    answer: 1,
+    rationale: "ใช้ AI ช่วยงานคัดแยกและสรุป แต่คงการตรวจยืนยันโดยคนในขั้นตอนที่มีผลต่อการมอบหมายงาน"
+  },
+  {
+    title: "ตรวจผลการสกัดข้อมูล",
+    prompt: "ระบบ AI สกัดข้อมูลจากใบคำขอได้เกือบครบ แต่ไม่พบชื่อผู้อนุมัติ และยอดรวมที่ AI คำนวณไม่ตรงกับยอดในเอกสาร ระบบยังสามารถบันทึกคำขอเข้าฐานข้อมูลได้ คุณจะออกแบบให้ระบบทำงานต่ออย่างไร เพราะเหตุใด?",
+    options: [
+      "บันทึกข้อมูลตามที่ AI สกัดได้ แล้วแจ้งเจ้าหน้าที่ภายหลัง",
+      "ให้ AI คาดเดาชื่อผู้อนุมัติและเลือกยอดที่น่าจะถูกต้อง",
+      "ระบุข้อมูลที่ขาดและขัดแย้ง แยกคำขอไว้ให้เจ้าหน้าที่ตรวจ พร้อมเก็บสถานะและหลักฐาน โดยไม่บันทึกรายการเป็นข้อมูลที่อนุมัติแล้ว",
+      "ลบคำขอทิ้งทันทีเพื่อป้องกันความผิดพลาด"
+    ],
+    answer: 2,
+    rationale: "พิจารณาทั้งข้อมูลขาด ความขัดแย้งระหว่างผล AI กับเอกสาร และผลกระทบจากการบันทึก พร้อมส่งต่อให้มนุษย์ตรวจสอบก่อน"
+  },
+  {
+    title: "เลือกใช้ Agent หรือ Automation แบบกำหนดขั้นตอน",
+    prompt: "กระบวนการใดเหมาะกับการใช้ Agent มากที่สุด",
+    options: [
+      "คำนวณภาษีตามสูตรที่กำหนดแน่นอนทุกกรณี",
+      "ย้ายไฟล์จากโฟลเดอร์ A ไป B ตามเวลาที่ตั้งไว้",
+      "อ่านคำร้องที่เขียนได้หลายรูปแบบ สรุปเจตนา ค้นคู่มือที่เกี่ยวข้อง และเสนอหมวดงานให้เจ้าหน้าที่ตรวจ",
+      "สำรองฐานข้อมูลทุกคืนด้วยคำสั่งเดิม"
+    ],
+    answer: 2,
+    rationale: "ต้องตีความข้อความหลายรูปแบบ ค้นข้อมูลประกอบ และเสนอผลให้คนตรวจ จึงเหมาะกับ Agent มากกว่างานกฎตายตัว"
+  },
+  {
+    title: "ออกแบบการใช้เครื่องมืออย่างปลอดภัย",
+    prompt: "Agent ต้องค้นข้อมูลจากฐานข้อมูลและอาจสร้างรายการบันทึกใหม่ แนวทางใดเหมาะสมที่สุดสำหรับต้นแบบ",
+    options: [
+      "ให้ Agent ใช้บัญชีผู้ดูแลระบบเพื่อไม่ติดข้อจำกัด",
+      "เปิดสิทธิ์อ่านและเขียนทุกตาราง แล้วตรวจเฉพาะผลลัพธ์สุดท้าย",
+      "เริ่มจากสิทธิ์อ่านเท่าที่จำเป็น แยกเครื่องมืออ่านกับเขียน และกำหนดให้คนอนุมัติก่อนการเขียนข้อมูล",
+      "ส่งชื่อผู้ใช้และรหัสผ่านไว้ใน Prompt เพื่อให้ Agent เรียกใช้ได้สะดวก"
+    ],
+    answer: 2,
+    rationale: "จำกัดสิทธิ์ (Least Privilege) แยกความสามารถอ่าน/เขียน และมีจุดอนุมัติก่อนเขียนข้อมูล ช่วยลดความเสี่ยง"
+  },
+  {
+    title: "รับมือเมื่อเครื่องมือหรือข้อมูลอ้างอิงมีปัญหา",
+    prompt: "ระหว่างทำงาน Agent ค้นคู่มือไม่พบ และ API ที่ใช้ตรวจสถานะหยุดตอบสนอง ระบบควรทำอย่างไร",
+    options: [
+      "ให้ Agent เดาคำตอบจากความรู้ทั่วไป แล้วดำเนินงานต่อ",
+      "ลองเรียก API ซ้ำไม่จำกัดจนกว่าจะสำเร็จ",
+      "ระบุว่าไม่มีหลักฐานหรือเครื่องมือขัดข้อง หยุดขั้นตอนที่มีผลกระทบ บันทึกสถานะ และส่งให้ผู้รับผิดชอบตรวจ",
+      "ข้ามการตรวจสอบและบันทึกผลลัพธ์ตามที่ Agent เสนอ"
+    ],
+    answer: 2,
+    rationale: "เมื่อไม่มีหลักฐานหรือเครื่องมือขัดข้อง ระบบควรหยุดอย่างปลอดภัย แจ้งสถานะ และส่งต่อ ไม่เดาหรือทำต่อโดยไม่มีข้อมูล"
+  }
+];
+
+// ════════════════════════════════════════════════════
+// 3. ✍️  ส่วนที่ 2: แบบตอบบรรยาย 5 ข้อ (ข้อละ 15 คะแนน = 75)
+// ════════════════════════════════════════════════════
+const PART2_QUESTIONS = [
+  {
+    num: 6,
+    title: "เสนอไอเดียโปรเจกต์จากงานของตนเอง",
+    prompt: "ระบุงานหรือธุรกิจที่อยากปรับปรุงด้วย AI Agent พร้อมอธิบายปัญหาปัจจุบัน ความถี่หรือผลกระทบ และเหตุผลที่เลือกงานนี้",
+    placeholder: "เช่น งานคัดแยกคำร้องลูกค้าทางอีเมล (วันละ 30-50 ฉบับ) ปัญหาคือต้องอ่านและกรอกลงตารางทีละรายการ ทำให้ตอบช้าและตกหล่น..."
+  },
+  {
+    num: 7,
+    title: "ออกแบบ Flow การทำงาน",
+    prompt: "อธิบายขั้นตอนของระบบที่ต้องการพัฒนา ตั้งแต่รับข้อมูลจนได้ผลลัพธ์ โดยระบุว่า AI Agent จะทำอะไร จะใช้เครื่องมือหรือข้อมูลใด และขั้นตอนใดควรให้มนุษย์ตรวจหรืออนุมัติ",
+    placeholder: "เช่น 1) รับข้อความจำลองจากฟอร์ม → 2) AI สรุปและจัดหมวดหมู่โดยค้นข้อมูลจากคู่มือ FAQ → 3) ส่งให้เจ้าหน้าที่ตรวจอนุมัติ → 4) บันทึกลง Google Sheets"
+  },
+  {
+    num: 8,
+    title: "กำหนดข้อมูลและผลลัพธ์",
+    prompt: "ระบบของคุณจะรับข้อมูลอะไรจากที่ใด และควรส่งผลลัพธ์แบบใด? หากข้อมูลไม่ครบ ผิดรูปแบบ หรือหาแหล่งอ้างอิงไม่พบ ระบบควรทำอย่างไร?",
+    placeholder: "เช่น รับข้อความคำขอจำลองจากเว็บฟอร์ม ส่งผลลัพธ์เป็นสรุป JSON/ตาราง หากข้อมูลไม่ครบให้แจ้งรายการที่ขาดและส่งให้เจ้าหน้าที่ตรวจแทนการเดา..."
+  },
+  {
+    num: 9,
+    title: "วางแผนทดสอบและควบคุมความเสี่ยง",
+    prompt: "ยกตัวอย่างกรณีทดสอบอย่างน้อย 3 กรณี เช่น กรณีปกติ ข้อมูลไม่ครบ และเครื่องมือขัดข้อง พร้อมระบุวิธีป้องกันไม่ให้ระบบทำงานผิดพลาดหรือสร้างผลกระทบโดยไม่ตั้งใจ",
+    placeholder: "เช่น 1) กรณีปกติ: คำขอครบถ้วนระบบสรุปถูกหมวด 2) ข้อมูลไม่ครบ: ระบบหยุดและแจ้งช่องที่ขาด 3) API ขัดข้อง: หยุดส่งต่อ บันทึกสถานะ และแจ้งผู้ดูแล..."
+  },
+  {
+    num: 10,
+    title: "กำหนดผลสำเร็จและขอบเขตโปรเจกต์ที่อยากทำ",
+    prompt: "ระหว่างอบรม คุณอยากพัฒนาโปรเจกต์อะไรให้เป็นต้นแบบที่รันและสาธิตได้? ระบุชื่อโปรเจกต์ เป้าหมาย และข้อมูลจำลองที่จะใช้",
+    placeholder: "เช่น ชื่อโปรเจกต์: Smart Request Assistant · เป้าหมาย: ลดเวลาคัดแยกคำขอ 50% · ข้อมูลจำลอง: ตัวอย่างอีเมลคำขอซ่อมสมมติ 10 ฉบับ..."
+  }
+];
+
+const RUBRIC_TAGS = [
+  "โจทย์/เป้าหมายชัด (0–4)",
+  "บทบาท AI & เครื่องมือ (0–4)",
+  "ตรวจสอบ & ความปลอดภัย (0–4)",
+  "วัดผล & ขอบเขต (0–3)"
+];
+
+const PITCH_IDS = ["p-system", "p-goal", "p-input", "p-output", "p-metric", "p-human"];
+
+// ════════════════════════════════════════════════════
+// 4. 🏗️  State, Timer & Render
+// ════════════════════════════════════════════════════
+let part1Answers = new Array(PART1_QUESTIONS.length).fill(null);
+let part2Answers = new Array(PART2_QUESTIONS.length).fill("");
+let startTimeMs  = Date.now();
+let timerHandle  = null;
+let isSubmitted  = false;
+
+const part1Container = document.getElementById("part1-container");
+const part2Container = document.getElementById("part2-container");
+
+function formatMMSS(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const m = String(Math.floor(s / 60)).padStart(2, "0");
+  const r = String(s % 60).padStart(2, "0");
+  return `${m}:${r}`;
+}
+
+function startTimer() {
+  const pill = document.getElementById("timer-display");
+  const expiredBanner = document.getElementById("time-expired-banner");
+
+  const tick = () => {
+    if (isSubmitted) return;
+    const elapsed   = Math.floor((Date.now() - startTimeMs) / 1000);
+    const remaining = TIME_LIMIT_SEC - elapsed;
+
+    pill.classList.remove("warn", "over");
+    if (remaining > 0) {
+      pill.textContent = `⏱️ ${formatMMSS(remaining)}`;
+      if (remaining <= 300) pill.classList.add("warn");
+    } else {
+      pill.textContent = `⏰ 00:00 (เกิน ${formatMMSS(elapsed - TIME_LIMIT_SEC)})`;
+      pill.classList.add("over");
+      expiredBanner.style.display = "block";
+    }
+  };
+
+  tick();
+  timerHandle = setInterval(tick, 1000);
+}
+
+function renderPart1() {
+  PART1_QUESTIONS.forEach((q, qi) => {
+    const card = document.createElement("div");
+    card.className = "q-card";
+    card.id = `q1-card-${qi}`;
+    card.innerHTML = `
+      <div class="q-head">
+        <div class="q-title">
+          <span class="q-num">${qi + 1}</span>
+          <span>ข้อ ${qi + 1} — ${q.title}</span>
+        </div>
+        <span class="pts-tag">5 คะแนน</span>
+      </div>
+      <p class="q-prompt">${q.prompt}</p>
+      <div class="options">
+        ${q.options.map((opt, oi) => `
+          <label class="option" id="opt-${qi}-${oi}">
+            <input type="radio" name="q${qi}" value="${oi}" />
+            <span><strong>${["ก","ข","ค","ง"][oi]}.</strong> ${opt}</span>
+          </label>
+        `).join("")}
+      </div>
+      <div class="rationale-box" id="rat-${qi}">
+        <strong>💡 เฉลยข้อ ${["ก","ข","ค","ง"][q.answer]}:</strong> ${q.rationale}
+      </div>`;
+    part1Container.appendChild(card);
+
+    card.querySelectorAll("input[type=radio]").forEach(radio => {
+      radio.addEventListener("change", () => {
+        part1Answers[qi] = parseInt(radio.value, 10);
+        card.querySelectorAll(".option").forEach(el => el.classList.remove("selected"));
+        radio.closest(".option").classList.add("selected");
+        card.classList.add("answered");
+        card.classList.remove("missing");
+        saveDraft();
+        updateProgress();
+      });
+    });
+  });
+}
+
+function renderPart2() {
+  PART2_QUESTIONS.forEach((q, idx) => {
+    const card = document.createElement("div");
+    card.className = "q-card";
+    card.id = `q2-card-${idx}`;
+    const inputId = `q2-input-${idx}`;
+    card.innerHTML = `
+      <div class="q-head">
+        <label class="q-title" for="${inputId}">
+          <span class="q-num part2">${q.num}</span>
+          <span>ข้อ ${q.num} — ${q.title}</span>
+        </label>
+        <span class="pts-tag">15 คะแนน</span>
+      </div>
+      <p class="q-prompt">${q.prompt}</p>
+      <div class="rubric-pills">
+        ${RUBRIC_TAGS.map(t => `<span class="rubric-pill">${t}</span>`).join("")}
+      </div>
+      <textarea class="open-textarea" id="${inputId}" placeholder="${q.placeholder}"></textarea>`;
+    part2Container.appendChild(card);
+
+    const textarea = card.querySelector("textarea");
+    textarea.addEventListener("input", () => {
+      part2Answers[idx] = textarea.value;
+      const filled = textarea.value.trim().length > 0;
+      card.classList.toggle("answered", filled);
+      if (filled) card.classList.remove("missing");
+      saveDraft();
+      updateProgress();
+    });
+  });
+}
+
+function buildPitchHtml(values) {
+  const esc = (s) => s.replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const slot = (val, fallback) =>
+    val.trim()
+      ? `<span class="pitch-blank">${esc(val.trim())}</span>`
+      : `<span class="pitch-blank">${fallback}</span>`;
+  return `ฉันอยากพัฒนาระบบ ${slot(values[0], "__________")} เพื่อช่วย ${slot(values[1], "__________")} ระบบจะรับข้อมูลจาก ${slot(values[2], "__________")} และให้ผลลัพธ์เป็น ${slot(values[3], "__________")} ฉันจะวัดผลความสำเร็จจาก ${slot(values[4], "__________")} และจะให้คนตรวจสอบก่อนระบบ ${slot(values[5], "__________")}`;
+}
+
+function getPitchValues() {
+  return PITCH_IDS.map(id => document.getElementById(id).value);
+}
+
+function updatePitchPreview() {
+  document.getElementById("pitch-live-text").innerHTML = buildPitchHtml(getPitchValues());
+}
+
+PITCH_IDS.forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener("input", () => {
+    if (el.value.trim()) document.getElementById("pitch-card").classList.remove("missing");
+    updatePitchPreview();
+    saveDraft();
+    updateProgress();
+  });
+});
+
+renderPart1();
+renderPart2();
+loadDraft();
+updatePitchPreview();
+updateProgress();
+startTimer();
+
+// ════════════════════════════════════════════════════
+// 5. 💾  Draft Persistence (localStorage)
+// ════════════════════════════════════════════════════
+function saveDraft() {
+  if (isSubmitted) return;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      part1Answers,
+      part2Answers,
+      pitch: getPitchValues(),
+      startTimeMs
+    }));
+  } catch (e) { /* ignore quota errors */ }
+}
+
+function loadDraft() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      saveDraft();
+      return;
+    }
+    const draft = JSON.parse(raw);
+    if (typeof draft.startTimeMs === "number" && draft.startTimeMs > 0) {
+      startTimeMs = draft.startTimeMs;
+    }
+
+    if (Array.isArray(draft.part1Answers)) {
+      draft.part1Answers.forEach((val, qi) => {
+        if (val !== null && PART1_QUESTIONS[qi]) {
+          part1Answers[qi] = val;
+          const radio = part1Container.querySelector(`input[name="q${qi}"][value="${val}"]`);
+          if (radio) {
+            radio.checked = true;
+            radio.closest(".option").classList.add("selected");
+            document.getElementById(`q1-card-${qi}`).classList.add("answered");
+          }
+        }
+      });
+    }
+
+    if (Array.isArray(draft.part2Answers)) {
+      draft.part2Answers.forEach((val, idx) => {
+        if (typeof val === "string" && val.length > 0) {
+          part2Answers[idx] = val;
+          const ta = document.getElementById(`q2-input-${idx}`);
+          if (ta) {
+            ta.value = val;
+            if (val.trim()) document.getElementById(`q2-card-${idx}`).classList.add("answered");
+          }
+        }
+      });
+    }
+
+    if (Array.isArray(draft.pitch)) {
+      PITCH_IDS.forEach((id, i) => {
+        if (typeof draft.pitch[i] === "string") {
+          document.getElementById(id).value = draft.pitch[i];
+        }
+      });
+    }
+  } catch (e) { /* ignore malformed draft */ }
+}
+
+document.getElementById("clear-draft-btn").addEventListener("click", () => {
+  if (isSubmitted) return;
+  if (!confirm("ต้องการล้างคำตอบที่ร่างไว้ทั้งหมดและเริ่มจับเวลาใหม่หรือไม่?")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  part1Answers.fill(null);
+  part2Answers.fill("");
+  startTimeMs = Date.now();
+  part1Container.querySelectorAll("input[type=radio]").forEach(r => { r.checked = false; });
+  part1Container.querySelectorAll(".option").forEach(o => o.classList.remove("selected"));
+  part1Container.querySelectorAll(".q-card").forEach(c => c.classList.remove("answered", "missing"));
+  part2Container.querySelectorAll("textarea").forEach(t => { t.value = ""; });
+  part2Container.querySelectorAll(".q-card").forEach(c => c.classList.remove("answered", "missing"));
+  PITCH_IDS.forEach(id => { document.getElementById(id).value = ""; });
+  document.getElementById("pitch-card").classList.remove("missing");
+  document.getElementById("main-error").style.display = "none";
+  document.getElementById("time-expired-banner").style.display = "none";
+  updatePitchPreview();
+  updateProgress();
+  saveDraft();
+});
+
+// ════════════════════════════════════════════════════
+// 6. 📊  Progress Tracker
+// ════════════════════════════════════════════════════
+function updateProgress() {
+  const p1Done    = part1Answers.filter(a => a !== null).length;
+  const p2Done    = part2Answers.filter(t => t.trim().length > 0).length;
+  const pitchDone = getPitchValues().filter(v => v.trim().length > 0).length;
+
+  const totalItems = PART1_QUESTIONS.length + PART2_QUESTIONS.length + PITCH_IDS.length; // 16
+  const doneItems  = p1Done + p2Done + pitchDone;
+  const pct = Math.round((doneItems / totalItems) * 100);
+
+  document.getElementById("prog-text").textContent =
+    `เลือกตอบ: ${p1Done}/5 · บรรยาย: ${p2Done}/5 · สรุปไอเดีย: ${pitchDone}/6`;
+  document.getElementById("prog-pct").textContent = `${pct}%`;
+  document.getElementById("progress-fill").style.width = `${pct}%`;
+}
+
+// ════════════════════════════════════════════════════
+// 7. 🚀  Validate Main Form & Open Native <dialog>
+// ════════════════════════════════════════════════════
+const infoDialog = document.getElementById("info-dialog");
+const mainErrEl  = document.getElementById("main-error");
+
+document.getElementById("submit-btn").addEventListener("click", () => {
+  let firstMissingEl = null;
+  let missingCount   = 0;
+
+  part1Answers.forEach((ans, qi) => {
+    const card = document.getElementById(`q1-card-${qi}`);
+    if (ans === null) {
+      card.classList.add("missing");
+      missingCount++;
+      if (!firstMissingEl) firstMissingEl = card;
+    } else {
+      card.classList.remove("missing");
+    }
+  });
+
+  part2Answers.forEach((txt, idx) => {
+    const card = document.getElementById(`q2-card-${idx}`);
+    if (!txt.trim()) {
+      card.classList.add("missing");
+      missingCount++;
+      if (!firstMissingEl) firstMissingEl = document.getElementById(`q2-input-${idx}`);
+    } else {
+      card.classList.remove("missing");
+    }
+  });
+
+  const pitchVals       = getPitchValues();
+  const pitchCard       = document.getElementById("pitch-card");
+  const missingPitchIdx = pitchVals.findIndex(v => !v.trim());
+  if (missingPitchIdx !== -1) {
+    pitchCard.classList.add("missing");
+    missingCount += pitchVals.filter(v => !v.trim()).length;
+    if (!firstMissingEl) firstMissingEl = document.getElementById(PITCH_IDS[missingPitchIdx]);
+  } else {
+    pitchCard.classList.remove("missing");
+  }
+
+  if (missingCount > 0) {
+    mainErrEl.textContent = `⚠️ ยังกรอกข้อมูลไม่ครบอีก ${missingCount} รายการ กรุณาตอบให้ครบก่อนส่งแบบคัดเลือก`;
+    mainErrEl.style.display = "block";
+    firstMissingEl.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (typeof firstMissingEl.focus === "function") {
+      setTimeout(() => firstMissingEl.focus({ preventScroll: true }), 350);
+    }
+    return;
+  }
+
+  mainErrEl.style.display = "none";
+  infoDialog.showModal();
+});
+
+document.getElementById("close-dialog-btn").addEventListener("click", () => {
+  infoDialog.close();
+});
+
+// ════════════════════════════════════════════════════
+// 8. ♿  Consistent Validation + ARIA Sync in Modal Form
+// ════════════════════════════════════════════════════
+const userForm = document.getElementById("user-info-form");
+
+const linkError = (el, shown) => {
+  const errorId = el.dataset.error;
+  if (!errorId) return;
+  const ids = (el.getAttribute("aria-describedby") || "").split(/\s+/).filter(id => id && id !== errorId);
+  if (shown) ids.push(errorId);
+  if (ids.length) el.setAttribute("aria-describedby", ids.join(" "));
+  else el.removeAttribute("aria-describedby");
+};
+
+const supportsUserInvalid = CSS.supports("selector(:user-invalid)");
+const interacted = new WeakSet();
+
+const syncFieldState = (el) => {
+  if (!el.matches?.("input, select, textarea")) return;
+  const invalid = supportsUserInvalid
+    ? el.matches(":user-invalid")
+    : (interacted.has(el) && !el.validity.valid);
+
+  if (!supportsUserInvalid) {
+    el.classList.toggle("user-invalid-fallback", invalid);
+  }
+  el.setAttribute("aria-invalid", invalid ? "true" : "false");
+  linkError(el, invalid);
+};
+
+userForm.querySelectorAll("input, select, textarea").forEach(el => {
+  el.setAttribute("aria-invalid", "false");
+  el.addEventListener("blur", () => { interacted.add(el); syncFieldState(el); });
+  el.addEventListener("input", () => syncFieldState(el));
+  el.addEventListener("change", () => { interacted.add(el); syncFieldState(el); });
+});
+
+// ════════════════════════════════════════════════════
+// 9. ✅  Submit Modal Form → Score + Send to Apps Script
+// ════════════════════════════════════════════════════
+userForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const fields = [...userForm.querySelectorAll("input, select, textarea")];
+  let firstInvalid = null;
+
+  fields.forEach(el => {
+    interacted.add(el);
+    if (!el.validity.valid) {
+      if (!supportsUserInvalid) el.classList.add("user-invalid-fallback");
+      el.setAttribute("aria-invalid", "true");
+      linkError(el, true);
+      if (!firstInvalid) firstInvalid = el;
+    }
+  });
+
+  const emailEl = document.getElementById("f-email");
+  if (emailEl.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value.trim())) {
+    emailEl.setCustomValidity("กรุณาระบุอีเมลให้ถูกต้อง");
+    if (!supportsUserInvalid) emailEl.classList.add("user-invalid-fallback");
+    emailEl.setAttribute("aria-invalid", "true");
+    linkError(emailEl, true);
+    if (!firstInvalid) firstInvalid = emailEl;
+  } else {
+    emailEl.setCustomValidity("");
+  }
+
+  if (firstInvalid) {
+    firstInvalid.focus();
+    return;
+  }
+
+  const name   = document.getElementById("f-name").value.trim();
+  const phone  = document.getElementById("f-phone").value.trim();
+  const email  = emailEl.value.trim();
+  const lineId = document.getElementById("f-line").value.trim();
+  const job    = document.getElementById("f-job").value;
+  const edu    = document.getElementById("f-edu").value;
+  const expect = document.getElementById("f-expect").value.trim();
+
+  // Part 1: 5 ข้อ × 5 คะแนน = 25 คะแนน
+  let correctCount = 0;
+  PART1_QUESTIONS.forEach((q, i) => { if (part1Answers[i] === q.answer) correctCount++; });
+  const score25 = correctCount * 5;
+
+  const elapsedSec = Math.max(1, Math.floor((Date.now() - startTimeMs) / 1000));
+  const timeStatus = elapsedSec <= TIME_LIMIT_SEC ? "ภายในเวลา 20 นาที" : "เกินเวลา 20 นาที";
+
+  const pitchVals = getPitchValues().map(v => v.trim());
+  const pitchFull =
+    `ฉันอยากพัฒนาระบบ ${pitchVals[0]} เพื่อช่วย ${pitchVals[1]} ` +
+    `ระบบจะรับข้อมูลจาก ${pitchVals[2]} และให้ผลลัพธ์เป็น ${pitchVals[3]} ` +
+    `ฉันจะวัดผลความสำเร็จจาก ${pitchVals[4]} และจะให้คนตรวจสอบก่อนระบบ ${pitchVals[5]}`;
+
+  const confirmBtn = document.getElementById("confirm-btn");
+  confirmBtn.disabled = true;
+  confirmBtn.innerHTML = `<span class="spinner"></span> กำลังส่งข้อมูล...`;
+
+  const payload = {
+    type: "selection-test",
+    name, phone, email, lineId, job, edu, expect,
+    score: score25,
+    total: 25,
+    correctCount,
+    answers: part1Answers.join(","),
+    openAnswers: part2Answers.map(v => v.trim()),
+    pitch: {
+      system: pitchVals[0],
+      goal:   pitchVals[1],
+      input:  pitchVals[2],
+      output: pitchVals[3],
+      metric: pitchVals[4],
+      human:  pitchVals[5],
+      full:   pitchFull
+    },
+    elapsedSeconds: elapsedSec,
+    elapsedDisplay: formatMMSS(elapsedSec),
+    timeStatus,
+    timestamp: new Date().toISOString()
+  };
+
+  try {
+    await fetch(APPS_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+  } catch (err) {
+    console.warn("Apps Script send failed (network):", err);
+  }
+
+  isSubmitted = true;
+  clearInterval(timerHandle);
+  localStorage.removeItem(STORAGE_KEY);
+  infoDialog.close();
+
+  showResult(score25, correctCount, name, elapsedSec, timeStatus, pitchFull);
+  lockAndReviewQuiz();
+});
+
+// ════════════════════════════════════════════════════
+// 10. 🎉  Show Result & Review Part 1
+// ════════════════════════════════════════════════════
+function showResult(score25, correctCount, name, elapsedSec, timeStatus, pitchFull) {
+  const box = document.getElementById("result-box");
+  box.style.display = "block";
+  document.getElementById("score-display").textContent = `${score25}/25`;
+
+  const badge = document.getElementById("level-badge");
+  badge.classList.remove("level-high", "level-mid");
+  if (score25 >= 20) {
+    badge.classList.add("level-high");
+    badge.textContent = `⭐ ส่วนที่ 1: ถูก ${correctCount}/5 ข้อ (${score25}/25 คะแนน)`;
+  } else {
+    badge.classList.add("level-mid");
+    badge.textContent = `📝 ส่วนที่ 1: ถูก ${correctCount}/5 ข้อ (${score25}/25 คะแนน)`;
+  }
+
+  document.getElementById("time-badge").textContent = `⏱️ ใช้เวลา ${formatMMSS(elapsedSec)} (${timeStatus})`;
+  document.getElementById("result-title").textContent = `บันทึกแบบคัดเลือกเรียบร้อยแล้ว — คุณ${name}`;
+  document.getElementById("result-desc").textContent =
+    "ส่วนที่ 1 ตรวจคะแนนอัตโนมัติแล้ว ส่วนที่ 2 (75 คะแนน) ผู้สอนจะประเมินตามเกณฑ์ 4 ด้านเพื่อวางแผนการสอนและช่วยปรับขอบเขตโปรเจกต์";
+
+  const pitchEl = document.getElementById("result-pitch");
+  pitchEl.innerHTML = "";
+  const strong = document.createElement("strong");
+  strong.textContent = "💡 แบบสรุปไอเดียโปรเจกต์ของคุณ:";
+  const p = document.createElement("p");
+  p.style.marginTop = ".35rem";
+  p.style.color = "var(--text)";
+  p.textContent = `“${pitchFull}”`;
+  pitchEl.append(strong, p);
+
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function lockAndReviewQuiz() {
+  PART1_QUESTIONS.forEach((q, i) => {
+    const card = document.getElementById(`q1-card-${i}`);
+    card.querySelectorAll("input[type=radio]").forEach(r => { r.disabled = true; });
+    const opts = card.querySelectorAll(".option");
+    opts.forEach((opt, oi) => {
+      opt.style.pointerEvents = "none";
+      if (oi === q.answer)             opt.classList.add(oi === part1Answers[i] ? "correct" : "show-ans");
+      else if (oi === part1Answers[i]) opt.classList.add("wrong");
+    });
+    const rat = document.getElementById(`rat-${i}`);
+    if (rat) rat.style.display = "block";
+  });
+
+  part2Container.querySelectorAll("textarea").forEach(t => { t.readOnly = true; });
+  PITCH_IDS.forEach(id => { document.getElementById(id).readOnly = true; });
+  document.getElementById("submit-btn").style.display = "none";
+  document.getElementById("clear-draft-btn").style.display = "none";
+}
+</script>
+</body>
+</html>
