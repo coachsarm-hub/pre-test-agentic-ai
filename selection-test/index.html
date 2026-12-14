@@ -57,8 +57,41 @@
       z-index: 9000;
       pointer-events: none;
       background-repeat: repeat;
-      background-size: 360px 220px;
-      opacity: 0.95;
+      background-size: 380px 230px;
+      transition: background-position .8s ease;
+    }
+    #start-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      background: rgba(15, 23, 42, .88);
+      backdrop-filter: blur(10px);
+    }
+    #start-gate.hidden { display: none; }
+    .gate-card {
+      width: min(540px, 100%);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 18px;
+      padding: 2rem 1.75rem;
+      box-shadow: 0 24px 64px rgba(0,0,0,.35);
+      max-height: 92dvh;
+      overflow-y: auto;
+    }
+    .gate-card h2 { color: var(--primary-d); font-size: 1.35rem; margin-bottom: .5rem; }
+    .gate-card ul { margin: .75rem 0 1.25rem 1.2rem; font-size: .92rem; color: #334155; }
+    .gate-card li { margin-bottom: .4rem; }
+    .gate-session {
+      font-size: .8rem;
+      color: var(--muted);
+      background: #f1f5f9;
+      padding: .45rem .75rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
     }
 
     #privacy-curtain {
@@ -218,6 +251,9 @@
     .exit-pill.warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
     .exit-pill.danger { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
     .attempt-pill { background: #ecfeff; color: #0e7490; border-color: #a5f3fc; }
+    .scan-pill { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+    .scan-pill.warn { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .scan-pill.danger { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
 
     #progress-bar {
       height: 7px;
@@ -703,8 +739,22 @@
 <div id="privacy-curtain" role="alertdialog" aria-modal="true" aria-labelledby="curtain-title">
   <div class="curtain-box">
     <h2 id="curtain-title">🛡️ ซ่อนหน้าข้อสอบชั่วคราว</h2>
-    <p>ระบบตรวจพบการสลับหน้าจอหรือการพยายามบันทึกภาพหน้าจอ<br/><strong>ห้ามแคปหน้าจอและห้ามใช้ AI ช่วยทำข้อสอบ</strong></p>
+    <p id="curtain-msg">ระบบตรวจพบการสลับหน้าจอหรือการพยายามบันทึกภาพหน้าจอ<br/><strong>ห้ามแคปหน้าจอและห้ามใช้ AI ช่วยทำข้อสอบ</strong></p>
     <button type="button" class="curtain-btn" id="curtain-resume-btn">กลับเข้าสู่หน้าข้อสอบ</button>
+  </div>
+</div>
+<div id="start-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <div class="gate-card">
+    <h2 id="gate-title">🛡️ เตรียมพร้อมก่อนเริ่มทำแบบคัดเลือก</h2>
+    <p style="font-size:.9rem;color:var(--muted);">หลักสูตรการใช้งาน Agentic AI เพื่อสร้างระบบ Automation อัจฉริยะ (เวลา 20 นาที | 100 คะแนน)</p>
+    <ul>
+      <li><strong>ระบบสแกน AI Live:</strong> ตรวจสอบโหมดเต็มจอ, การแบ่งครึ่งจอ (Split-Screen), ส่วนเสริมเบราว์เซอร์ (Extension) และพฤติกรรมการพิมพ์แบบเรียลไทม์</li>
+      <li><strong>ห้ามแคปหน้าจอ / คัดลอก / วางข้อความ:</strong> มีลายน้ำกำกับเซสชันและเวลาปัจจุบันทุกหน้า</li>
+      <li><strong>ห้ามออกจากหน้าจอเกิน 3 ครั้ง:</strong> หากออกเกิน 3 ครั้ง ระบบจะยุติการสอบและส่งคะแนน ณ ปัจจุบันทันที</li>
+      <li><strong>เริ่มใหม่ได้ 1 ครั้ง (สลับข้อสอบ):</strong> กรณีหมดเวลา หรือสอบส่วนที่ 1 ไม่ผ่านเกณฑ์ (15/25)</li>
+    </ul>
+    <div class="gate-session" id="gate-session-info">Session: -</div>
+    <button type="button" class="btn-primary-full" id="start-exam-btn">🚀 เริ่มทำข้อสอบ (เข้าสู่โหมดเต็มจอ)</button>
   </div>
 </div>
 <div id="exam-toast" role="status" aria-live="polite"></div>
@@ -726,6 +776,7 @@
     <div id="progress-info">
       <span id="prog-text">เลือกตอบ: 0/5 · บรรยาย: 0/5 · สรุปไอเดีย: 0/6</span>
       <div class="progress-actions">
+        <span class="status-pill scan-pill" id="live-scan-display">🛡️ AI Live: ปกติ</span>
         <span class="status-pill attempt-pill" id="attempt-display">รอบที่ 1/2</span>
         <span class="status-pill exit-pill" id="exit-display">ออกหน้าจอ: 0/3</span>
         <span class="status-pill timer-pill" id="timer-display">⏱️ 20:00</span>
@@ -780,6 +831,7 @@
   </div>
 
   <div id="violation-banner" class="alert-panel danger" role="alert"></div>
+  <div id="split-banner" class="alert-panel danger" role="alert"></div>
 
   <!-- ───── PART 1 ────────────────────────────────────────── -->
   <section aria-labelledby="sec1-heading">
@@ -1060,16 +1112,75 @@ const RUBRIC_TAGS = [
 const PITCH_IDS = ["p-system", "p-goal", "p-input", "p-output", "p-metric", "p-human"];
 
 // ════════════════════════════════════════════════════
-// 3. 🛡️  Watermark & Anti-Capture Protections
+// 3. 🛡️  Live Dynamic Watermark, Extension Scanner & Behavioral Telemetry
 // ════════════════════════════════════════════════════
+const SUSPICIOUS_EXT_RE = /chatgpt|openai|claude|anthropic|monica|sider|copilot|harpa|merlin|perplexity|maxai|liner|poe-ext|ai-assistant/i;
+let sessionId = "S-" + Math.random().toString(36).substring(2, 7).toUpperCase();
+let examStarted = false;
+let telemetry = {
+  screenshotAttempts: 0,
+  splitScreenCount: 0,
+  fullscreenExitCount: 0,
+  extensionDetectedCount: 0,
+  extensionSignatures: [],
+  pasteAttemptCount: 0,
+  burstInputCount: 0,
+  quickReturnAnswers: 0,
+  totalKeystrokes: 0
+};
+let lastReturnTs = 0;
+let lastSplitWarnTs = 0;
+
+function computeRiskScore() {
+  const raw =
+    exitCount * 15 +
+    telemetry.fullscreenExitCount * 10 +
+    telemetry.splitScreenCount * 12 +
+    telemetry.extensionDetectedCount * 35 +
+    telemetry.burstInputCount * 25 +
+    telemetry.pasteAttemptCount * 10 +
+    telemetry.screenshotAttempts * 15 +
+    telemetry.quickReturnAnswers * 20;
+  return Math.min(100, raw);
+}
+
+function getRiskLevel(score) {
+  if (score >= 60) return "สูง";
+  if (score >= 25) return "กลาง";
+  return "ต่ำ";
+}
+
+function updateLiveScanBadge() {
+  const score = computeRiskScore();
+  const level = getRiskLevel(score);
+  const el = document.getElementById("live-scan-display");
+  el.classList.remove("warn", "danger");
+  if (level === "สูง") {
+    el.classList.add("danger");
+    el.textContent = `🚨 AI Live: เสี่ยงสูง (${score})`;
+  } else if (level === "กลาง") {
+    el.classList.add("warn");
+    el.textContent = `⚠️ AI Live: เฝ้าระวัง (${score})`;
+  } else {
+    el.textContent = `🛡️ AI Live: ปกติ`;
+  }
+}
+
 function initWatermark() {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="220">
-    <g transform="rotate(-26 180 110)">
-      <text x="20" y="95" fill="rgba(79,70,229,0.085)" font-family="sans-serif" font-size="20" font-weight="700">ห้าม AI ช่วยทำข้อสอบ</text>
-      <text x="65" y="135" fill="rgba(220,38,38,0.065)" font-family="sans-serif" font-size="13" font-weight="600">ห้ามแคปหน้าจอ · DO NOT USE AI</text>
-    </g>
-  </svg>`;
-  document.getElementById("ai-watermark").style.backgroundImage = `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+  const renderWm = () => {
+    const nowStr = new Date().toLocaleTimeString("th-TH", { hour12: false });
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="380" height="230">
+      <g transform="rotate(-26 190 115)">
+        <text x="18" y="95" fill="rgba(79,70,229,0.085)" font-family="sans-serif" font-size="20" font-weight="700">ห้าม AI ช่วยทำข้อสอบ</text>
+        <text x="38" y="132" fill="rgba(220,38,38,0.065)" font-family="sans-serif" font-size="12" font-weight="600">${sessionId} · ${nowStr} · DO NOT USE AI</text>
+      </g>
+    </svg>`;
+    const wm = document.getElementById("ai-watermark");
+    wm.style.backgroundImage = `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+    wm.style.backgroundPosition = `${Math.floor(Math.random() * 40)}px ${Math.floor(Math.random() * 25)}px`;
+  };
+  renderWm();
+  setInterval(renderWm, 5000);
 }
 
 let toastTimer = null;
@@ -1078,19 +1189,86 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
 }
 
-function triggerPrivacyCurtain(reasonMsg) {
-  if (isSubmitted && !isLockedByViolation) return;
+function triggerPrivacyCurtain(reasonMsg, curtainHtml) {
+  if (!examStarted || (isSubmitted && !isLockedByViolation)) return;
+  if (curtainHtml) document.getElementById("curtain-msg").innerHTML = curtainHtml;
   document.body.classList.add("is-blurred");
   document.getElementById("privacy-curtain").classList.add("active");
   if (reasonMsg) showToast(reasonMsg);
 }
 
+function tryEnterFullscreen() {
+  if (window.screen.availWidth >= 768 && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+}
+
 document.getElementById("curtain-resume-btn").addEventListener("click", () => {
   document.body.classList.remove("is-blurred");
   document.getElementById("privacy-curtain").classList.remove("active");
+  tryEnterFullscreen();
+});
+
+// Live DOM Extension Scanner
+const extObserver = new MutationObserver((mutations) => {
+  if (!examStarted || isSubmitted) return;
+  for (const mut of mutations) {
+    for (const node of mut.addedNodes) {
+      if (node.nodeType !== 1) continue;
+      if (["ai-watermark", "privacy-curtain", "exam-toast", "start-gate"].includes(node.id)) continue;
+      const sig = `${node.id || ""} ${node.className || ""} ${node.tagName || ""}`;
+      const hasShadow = !!node.shadowRoot;
+      if (SUSPICIOUS_EXT_RE.test(sig) || (hasShadow && node.parentElement === document.body)) {
+        telemetry.extensionDetectedCount += 1;
+        const cleanSig = sig.trim().slice(0, 60) || "ShadowHost";
+        if (!telemetry.extensionSignatures.includes(cleanSig) && telemetry.extensionSignatures.length < 5) {
+          telemetry.extensionSignatures.push(cleanSig);
+        }
+        updateLiveScanBadge();
+        saveDraft();
+        triggerPrivacyCurtain(
+          "🚨 ตรวจพบส่วนเสริม (Extension) แทรกเข้ามาในหน้าข้อสอบ",
+          "ตรวจพบส่วนเสริมเบราว์เซอร์แทรกเข้ามาในหน้าข้อสอบ<br/><strong>กรุณาปิดส่วนเสริม AI ก่อนดำเนินการต่อ</strong>"
+        );
+        return;
+      }
+    }
+  }
+});
+extObserver.observe(document.documentElement, { childList: true, subtree: true });
+
+// Split-Screen & Fullscreen Monitoring
+function checkSplitScreen() {
+  if (!examStarted || isSubmitted || isLockedByExit) return;
+  const isDesktop = window.screen.availWidth >= 900;
+  const splitBanner = document.getElementById("split-banner");
+  if (isDesktop && window.innerWidth < window.screen.availWidth * 0.68) {
+    splitBanner.style.display = "block";
+    splitBanner.innerHTML = "⚠️ <strong>ตรวจพบการย่อ/แบ่งครึ่งหน้าจอ (Split-Screen):</strong> กรุณาขยายหน้าต่างให้เต็มจอเพื่อป้องกันการใช้ AI ด้านข้าง";
+    const now = Date.now();
+    if (now - lastSplitWarnTs > 5000) {
+      lastSplitWarnTs = now;
+      telemetry.splitScreenCount += 1;
+      updateLiveScanBadge();
+      saveDraft();
+      showToast("⚠️ ตรวจพบการแบ่งครึ่งหน้าจอ กรุณาขยายเต็มจอ");
+    }
+  } else {
+    splitBanner.style.display = "none";
+  }
+}
+window.addEventListener("resize", checkSplitScreen);
+
+document.addEventListener("fullscreenchange", () => {
+  if (!examStarted || isSubmitted || isLockedByExit) return;
+  if (!document.fullscreenElement && !infoDialog.open && !proctorDialog.open) {
+    telemetry.fullscreenExitCount += 1;
+    updateLiveScanBadge();
+    handlePageExit("ออกจากโหมดเต็มจอ");
+  }
 });
 
 document.addEventListener("contextmenu", (e) => {
@@ -1111,15 +1289,21 @@ document.addEventListener("cut", (e) => {
   if (!e.target.closest("input, textarea")) e.preventDefault();
 });
 
-// ป้องกันการ Paste ในช่องบรรยายและสรุปไอเดีย (ป้องกันก๊อปคำตอบจาก AI มาวาง)
+// ป้องกันการ Paste ในช่องบรรยายและสรุปไอเดีย + บันทึกพฤติกรรม
 document.addEventListener("paste", (e) => {
   if (e.target.matches(".open-textarea, .pitch-field input")) {
     e.preventDefault();
+    telemetry.pasteAttemptCount += 1;
+    updateLiveScanBadge();
+    saveDraft();
     showToast("⚠️ ไม่อนุญาตให้วางข้อความ กรุณาพิมพ์คำตอบด้วยตนเอง (ห้าม AI ช่วยทำข้อสอบ)");
   }
 });
 
 document.addEventListener("keydown", (e) => {
+  if (e.target.matches(".open-textarea, .pitch-field input")) {
+    telemetry.totalKeystrokes += 1;
+  }
   const key = (e.key || "").toLowerCase();
   const isMod = e.ctrlKey || e.metaKey;
   const isScreenshotKey =
@@ -1133,6 +1317,9 @@ document.addEventListener("keydown", (e) => {
 
   if (isScreenshotKey || isDevToolsOrPrint) {
     e.preventDefault();
+    telemetry.screenshotAttempts += 1;
+    updateLiveScanBadge();
+    saveDraft();
     if (key === "printscreen" && navigator.clipboard?.writeText) {
       navigator.clipboard.writeText("ห้ามแคปหน้าจอ — ห้าม AI ช่วยทำข้อสอบ").catch(() => {});
     }
@@ -1317,7 +1504,24 @@ function renderPart2() {
     textarea.value = part2Answers[origIdx] || "";
     if (textarea.value.trim()) card.classList.add("answered");
 
-    textarea.addEventListener("input", () => {
+    let prevLen = textarea.value.length;
+    let prevInputTs = Date.now();
+    textarea.addEventListener("input", (e) => {
+      const now = Date.now();
+      const diff = textarea.value.length - prevLen;
+      if (!e.isComposing && diff >= 30 && (now - prevInputTs) < 400) {
+        telemetry.burstInputCount += 1;
+        updateLiveScanBadge();
+        showToast("⚠️ ตรวจพบการป้อนข้อความเร็วผิดปกติ");
+      }
+      if (diff >= 40 && lastReturnTs > 0 && (now - lastReturnTs) < 8000) {
+        telemetry.quickReturnAnswers += 1;
+        lastReturnTs = 0;
+        updateLiveScanBadge();
+      }
+      prevLen = textarea.value.length;
+      prevInputTs = now;
+
       part2Answers[origIdx] = textarea.value;
       const filled = textarea.value.trim().length > 0;
       card.classList.toggle("answered", filled);
@@ -1390,8 +1594,10 @@ function startNewAttempt(reason) {
   renderPart2();
   updatePitchPreview();
   updateStatusPills();
+  updateLiveScanBadge();
   updateProgress();
   saveDraft();
+  tryEnterFullscreen();
   startTimer();
 
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1417,27 +1623,29 @@ function updateStatusPills() {
   if (exitCount >= 3) exitEl.classList.add("danger");
 }
 
-function handlePageExit() {
-  if (isSubmitted || isLockedByExit) return;
+function handlePageExit(customReason) {
+  if (!examStarted || isSubmitted || isLockedByExit) return;
   if (infoDialog.open || proctorDialog.open) return;
 
   const now = Date.now();
-  if (now - lastExitTs < 900) return; // debounce visibilitychange + blur คู่กัน
+  if (now - lastExitTs < 900) return; // debounce visibilitychange + blur + fullscreenchange
   lastExitTs = now;
 
   exitCount += 1;
   updateStatusPills();
+  updateLiveScanBadge();
   saveDraft();
 
   if (exitCount <= MAX_EXITS) {
     triggerPrivacyCurtain();
     const remainWarn = MAX_EXITS - exitCount;
+    const reasonTxt  = customReason ? ` (${customReason})` : "";
     const extra = remainWarn === 0
       ? "นี่คือคำเตือนครั้งสุดท้าย! หากออกจากหน้าจออีก 1 ครั้ง ระบบจะยุติการสอบและบันทึกคะแนน ณ ปัจจุบันทันที"
       : `หากออกจากหน้าเว็บไซต์หรือสลับหน้าจอเกิน ${MAX_EXITS} ครั้ง ระบบจะยุติการสอบและบันทึกคะแนน ณ ปัจจุบันทันที`;
 
     document.getElementById("proctor-msg").innerHTML =
-      `ตรวจพบการออกจากหน้าข้อสอบ <strong>ครั้งที่ ${exitCount} / ${MAX_EXITS}</strong><br/><br/>${extra}`;
+      `ตรวจพบการออกจากหน้าข้อสอบ${reasonTxt} <strong>ครั้งที่ ${exitCount} / ${MAX_EXITS}</strong><br/><br/>${extra}`;
     proctorDialog.showModal();
   } else {
     // เกิน 3 ครั้ง -> ยุติการสอบและคิดคะแนน ณ ปัจจุบันทันที
@@ -1449,6 +1657,8 @@ document.getElementById("proctor-ok-btn").addEventListener("click", () => {
   proctorDialog.close();
   document.body.classList.remove("is-blurred");
   document.getElementById("privacy-curtain").classList.remove("active");
+  lastReturnTs = Date.now();
+  tryEnterFullscreen();
 });
 
 document.addEventListener("visibilitychange", () => {
@@ -1498,6 +1708,8 @@ function triggerExitViolationCutoff() {
 function saveDraft() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      sessionId,
+      examStarted,
       part1Order,
       part1OptOrders,
       part2Order,
@@ -1508,7 +1720,8 @@ function saveDraft() {
       retryReason,
       exitCount,
       startTimeMs,
-      isLockedByExit
+      isLockedByExit,
+      telemetry
     }));
   } catch (e) { /* ignore quota errors */ }
 }
@@ -1516,12 +1729,11 @@ function saveDraft() {
 function loadDraft() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      saveDraft();
-      return;
-    }
+    if (!raw) return false;
     const draft = JSON.parse(raw);
 
+    if (typeof draft.sessionId === "string") sessionId = draft.sessionId;
+    if (typeof draft.examStarted === "boolean") examStarted = draft.examStarted;
     if (Array.isArray(draft.part1Order) && draft.part1Order.length === 5) part1Order = draft.part1Order;
     if (Array.isArray(draft.part1OptOrders) && draft.part1OptOrders.length === 5) part1OptOrders = draft.part1OptOrders;
     if (Array.isArray(draft.part2Order) && draft.part2Order.length === 5) part2Order = draft.part2Order;
@@ -1532,13 +1744,17 @@ function loadDraft() {
     if (typeof draft.exitCount === "number") exitCount = draft.exitCount;
     if (typeof draft.startTimeMs === "number" && draft.startTimeMs > 0) startTimeMs = draft.startTimeMs;
     if (draft.isLockedByExit === true) isLockedByExit = true;
+    if (draft.telemetry && typeof draft.telemetry === "object") {
+      telemetry = Object.assign(telemetry, draft.telemetry);
+    }
 
     if (Array.isArray(draft.pitch)) {
       PITCH_IDS.forEach((id, i) => {
         if (typeof draft.pitch[i] === "string") document.getElementById(id).value = draft.pitch[i];
       });
     }
-  } catch (e) { /* ignore malformed draft */ }
+    return true;
+  } catch (e) { return false; }
 }
 
 // ════════════════════════════════════════════════════
@@ -1744,6 +1960,11 @@ userForm.addEventListener("submit", async (e) => {
     retryReason,
     exitCount,
     passedPart1: score25 >= PASS_SCORE_PART1,
+    sessionId,
+    telemetry: Object.assign({}, telemetry, {
+      riskScore: computeRiskScore(),
+      riskLevel: getRiskLevel(computeRiskScore())
+    }),
     timestamp: new Date().toISOString()
   };
 
@@ -1844,20 +2065,40 @@ function lockAndReviewQuiz() {
 }
 
 // ════════════════════════════════════════════════════
-// 12. 🎬  Init
+// 12. 🎬  Init & Start Gate
 // ════════════════════════════════════════════════════
+const hasExistingDraft = loadDraft();
 initWatermark();
-loadDraft();
 renderPart1();
 renderPart2();
 updatePitchPreview();
 updateStatusPills();
+updateLiveScanBadge();
 updateProgress();
 
+document.getElementById("gate-session-info").textContent =
+  `Session ID: ${sessionId}` + (hasExistingDraft && examStarted ? " · พบข้อมูลที่ทำค้างไว้ กดปุ่มเพื่อทำต่อ" : "");
+
+if (hasExistingDraft && examStarted) {
+  document.getElementById("start-exam-btn").textContent = "▶️ ทำข้อสอบต่อ (เข้าสู่โหมดเต็มจอ)";
+}
+
 if (isLockedByExit) {
+  examStarted = true;
+  document.getElementById("start-gate").classList.add("hidden");
   triggerExitViolationCutoff();
 } else {
-  startTimer();
+  document.getElementById("start-exam-btn").addEventListener("click", () => {
+    if (!hasExistingDraft || !examStarted) {
+      startTimeMs = Date.now();
+    }
+    examStarted = true;
+    document.getElementById("start-gate").classList.add("hidden");
+    tryEnterFullscreen();
+    saveDraft();
+    startTimer();
+    checkSplitScreen();
+  });
 }
 </script>
 </body>

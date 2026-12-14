@@ -94,11 +94,25 @@ git push -u origin main
 
 ---
 
+## 🛡️ ระบบป้องกันการทุจริตและสแกน AI Live (หน้าแบบคัดเลือก 100 คะแนน)
+
+- **เฟส 1 (Client-Side):**
+  - ลายน้ำแบบ Live พร้อม `Session ID` และเวลาปัจจุบันอัปเดตตลอดเวลา
+  - บังคับโหมดเต็มจอ (Fullscreen) + ตรวจจับการแบ่งครึ่งหน้าจอ (Split-Screen)
+  - `MutationObserver` สแกนหา Chrome Extension (เช่น ChatGPT/Monica/Sider) ที่แทรกเข้ามาในหน้าเว็บ
+  - ป้องกันคลิกขวา, คัดลอก, วางข้อความ, พิมพ์/Save PDF และปุ่มลัดแคปหน้าจอ
+  - เก็บ Telemetry พฤติกรรมการพิมพ์ (`Behavioral Risk 0–100`) และยุติการสอบอัตโนมัติเมื่อออกหน้าจอเกิน 3 ครั้ง
+- **เฟส 2 (Apps Script + Gemini API — Optional):**
+  - ตั้งค่า Script Property ชื่อ `GEMINI_API_KEY` ใน Apps Script (Project Settings → Script Properties) เพื่อให้ระบบวิเคราะห์ความเสี่ยงการใช้ AI และช่วยร่างคะแนน Rubric (0–75) ใส่ลงแท็บ `Selection Test` อัตโนมัติ
+
+---
+
 ## 🗂️ โครงสร้างไฟล์
 
 ```
 pre-test/
 ├── index.html                  ← หน้า Pre-test 10 ข้อ (GitHub Pages)
+├── exam-guard.js               ← ลายน้ำ Live + ป้องกันแคปหน้าจอ & Extension Scanner
 ├── project-assessment/
 │   └── index.html              ← หน้าแบบประเมินแนวคิด & โจทย์โปรเจกต์ 25 ข้อ
 ├── selection-test/
